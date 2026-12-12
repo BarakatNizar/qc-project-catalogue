@@ -26,8 +26,9 @@ export function ProjectCard({
   const isGraduationProject = project.projectType === "GRADUATION";
   const isVisible = project.visibility === "VISIBLE";
 
+    console.log("FROM PAGE: ", project.projectSupervisor)
   const supervisorName =
-    project.projectSupervisorName?.trim() ||
+    project.projectSupervisor?.name?.trim() ||
     t(locale, "supervisorNotAssigned");
 
   const projectHref = management

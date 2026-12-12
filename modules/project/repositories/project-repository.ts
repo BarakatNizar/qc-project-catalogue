@@ -11,10 +11,10 @@ export type ProjectWriteData = (CreateProjectPayload | UpdateProjectData);
 
 function nestedData(input: ProjectWriteData) {
   const features = [
-    ...(input.inScopeFeatures??[]).map((content) => ({ content, scope: "IN_SCOPE" as ProjectFeatureScope })),
-    ...(input.outOfScopeFeatures??[]).map((content) => ({ content, scope: "OUT_OF_SCOPE" as ProjectFeatureScope })),
+    ...(input.inScopeFeatures ?? []).map((content) => ({ content, scope: "IN_SCOPE" as ProjectFeatureScope })),
+    ...(input.outOfScopeFeatures ?? []).map((content) => ({ content, scope: "OUT_OF_SCOPE" as ProjectFeatureScope })),
   ];
-  const technologies = [...new Set((input.technologies??[]).map((value) => value.trim()).filter(Boolean))];
+  const technologies = [...new Set((input.technologies ?? []).map((value) => value.trim()).filter(Boolean))];
   return {
     features: { create: features.map((feature, sortOrder) => ({ ...feature, sortOrder })) },
     technologies: { create: technologies.map((name, sortOrder) => ({ name, sortOrder })) },
@@ -22,14 +22,36 @@ function nestedData(input: ProjectWriteData) {
 }
 
 export const projectRepository = {
-  
-  async list(options: { query?: string; supervisorName?: string; projectType?: ProjectType; visibility?: ProjectVisibility; includeHidden: boolean; page?: number; pageSize?: number; }) {
+  async listProjectSupervisors() {
+    return prisma.projectSuperVisor.findMany();
+  },
+
+  async deleteProjectSupervisor(id: string) {
+    return prisma.projectSuperVisor.delete({
+      where: { id }
+    });
+  },
+
+  async createNewProjectSupervisor(name: string) {
+    return prisma.projectSuperVisor.create({
+      data: { supervisorName: name }
+    })
+  },
+
+  async updateProjectSupervisor(id: string, name: string) {
+    return prisma.projectSuperVisor.update({
+      where: { id },
+      data: { supervisorName: name }
+    })
+  },
+
+  async list(options: { query?: string; projectSupervisorId?: string; projectType?: ProjectType; visibility?: ProjectVisibility; includeHidden: boolean; page?: number; pageSize?: number; }) {
     const page = options.page ?? 1;
     const pageSize = options.pageSize ?? 10;
     const skip = (page - 1) * pageSize;
 
     const query = options.query?.trim();
-    const supervisorName = options.supervisorName?.trim();
+    const supervisorId = options.projectSupervisorId?.trim();
 
     const where: Prisma.ProjectWhereInput = {
       ...(options.includeHidden ? {} : { visibility: "VISIBLE" }),
@@ -42,7 +64,7 @@ export const projectRepository = {
           { description: { contains: query, mode: "insensitive" } },
         ]
       } : {}),
-      ...(supervisorName ? { projectSupervisorName: { contains: supervisorName, mode: "insensitive" } } : {}),
+      ...(supervisorId ? { projectSupervisorId: supervisorId } : {}),
     };
 
     const [data, totalCount] = await Promise.all([
@@ -63,13 +85,13 @@ export const projectRepository = {
    * LIGHTWEIGHT INDEX QUERY: Returns only IDs and total count for a given filter/page.
    * Used in combination with Redis payload caching.
    */
-  async listIds(options: { query?: string; supervisorName?: string; projectType?: ProjectType; visibility?: ProjectVisibility; includeHidden: boolean; page?: number; pageSize?: number; }) {
+  async listIds(options: { query?: string; projectSupervisorId?: string; projectType?: ProjectType; visibility?: ProjectVisibility; includeHidden: boolean; page?: number; pageSize?: number; }) {
     const page = options.page ?? 1;
     const pageSize = options.pageSize ?? 10;
     const skip = (page - 1) * pageSize;
 
     const query = options.query?.trim();
-    const supervisorName = options.supervisorName?.trim();
+    const supervisorId = options.projectSupervisorId?.trim();
 
     const where: Prisma.ProjectWhereInput = {
       ...(options.includeHidden ? {} : { visibility: "VISIBLE" }),
@@ -82,7 +104,7 @@ export const projectRepository = {
           { description: { contains: query, mode: "insensitive" } },
         ]
       } : {}),
-      ...(supervisorName ? { projectSupervisorName: { contains: supervisorName, mode: "insensitive" } } : {}),
+      ...(supervisorId ? { projectSupervisorId: supervisorId } : {}),
     };
 
     const [rows, totalCount] = await Promise.all([
@@ -132,7 +154,7 @@ export const projectRepository = {
     });
   },
 
-  async create(input: CreateProjectPayload & ProjectWriteData ) {
+  async create(input: CreateProjectPayload & ProjectWriteData) {
     const related = nestedData(input);
     return prisma.project.create({
       data: {
@@ -146,20 +168,20 @@ export const projectRepository = {
         targetUsers: input.targetUsers || null,
         constraints: input.constraints || null,
         yearPresentation: input.yearPresentation || null,
-        projectSupervisorName: input.projectSupervisorName ?? null,
+        projectSupervisorId: input.projectSupervisorId ?? null,
         studentsPresented: input.studentsPresented ?? null,
-        language:input.language,
+        language: input.language,
         projectType: input.projectType,
-        ...(input.images?.length ? { 
-          images: { 
-            create: input.images.map((image, sortOrder) => ({ 
+        ...(input.images?.length ? {
+          images: {
+            create: input.images.map((image, sortOrder) => ({
               fileName: image.fileName,
               mimeType: image.mimeType,
               fileSizeBytes: image.fileSizeBytes,
-              data: Buffer.from(image.dataBase64), 
+              data: Buffer.from(image.dataBase64),
               sortOrder
-            })) 
-          } 
+            }))
+          }
         } : {}),
         ...related,
       },
@@ -167,11 +189,31 @@ export const projectRepository = {
     });
   },
 
+  async createSupervisor(name: string) {
+    return prisma.projectSuperVisor.create({
+      data: {
+        supervisorName: name
+      }
+    })
+  },
+
+  async updateSupervisor(id: string, name: string) {
+    return prisma.projectSuperVisor.update({
+      where: { id },
+      data: { supervisorName: name }
+    })
+  },
+  async deleteSupervisor(id: string) {
+    return prisma.projectSuperVisor.delete({
+      where: { id },
+    })
+  },
+
   async update(id: string, input: UpdateProjectData & ProjectWriteData) {
-    const technologies = [...new Set((input.technologies??[]).map((value) => value.trim()).filter(Boolean))];
+    const technologies = [...new Set((input.technologies ?? []).map((value) => value.trim()).filter(Boolean))];
     const features = [
-      ...(input.inScopeFeatures??[]).map((content) => ({ content, scope: "IN_SCOPE" as ProjectFeatureScope })),
-      ...(input.outOfScopeFeatures??[]).map((content) => ({ content, scope: "OUT_OF_SCOPE" as ProjectFeatureScope })),
+      ...(input.inScopeFeatures ?? []).map((content) => ({ content, scope: "IN_SCOPE" as ProjectFeatureScope })),
+      ...(input.outOfScopeFeatures ?? []).map((content) => ({ content, scope: "OUT_OF_SCOPE" as ProjectFeatureScope })),
     ];
     return prisma.$transaction(async (tx) => {
       await tx.project.update({
@@ -182,7 +224,7 @@ export const projectRepository = {
           problemStatement: input.problemStatement,
           proposedSolution: input.proposedSolution,
           objectives: input.objectives,
-          projectSupervisorName: input.projectSupervisorName,
+          projectSupervisorId: input.projectSupervisorId,
           projectType: input.projectType,
         }
       });
@@ -190,37 +232,37 @@ export const projectRepository = {
       await tx.projectTechnology.deleteMany({ where: { projectId: id } });
       if (features.length) await tx.projectFeature.createMany({ data: features.map((feature, sortOrder) => ({ ...feature, projectId: id, sortOrder })) });
       if (technologies.length) await tx.projectTechnology.createMany({ data: technologies.map((name, sortOrder) => ({ projectId: id, name, sortOrder })) });
-      
+
       if (input.images?.length) {
         const currentCount = await tx.projectImage.count({ where: { projectId: id } });
-        await tx.projectImage.createMany({ 
-          data: input.images.map((image, index) => ({ 
+        await tx.projectImage.createMany({
+          data: input.images.map((image, index) => ({
             fileName: image.fileName,
             mimeType: image.mimeType,
             fileSizeBytes: image.fileSizeBytes,
-            data: Buffer.from(image.dataBase64), 
-            projectId: id, 
-            sortOrder: currentCount + index 
-          })) 
+            data: Buffer.from(image.dataBase64),
+            projectId: id,
+            sortOrder: currentCount + index
+          }))
         });
       }
       return tx.project.findUniqueOrThrow({ where: { id }, include: projectWithBrief });
     });
   },
-  
-  async updateImages(id: string, images:{ data: Uint8Array; mimeType: string; fileName?: string; fileSizeBytes: number }[]) {
+
+  async updateImages(id: string, images: { data: Uint8Array; mimeType: string; fileName?: string; fileSizeBytes: number }[]) {
     return prisma.$transaction(async (tx) => {
-        const currentCount = await tx.projectImage.count({ where: { projectId: id } });
-        await tx.projectImage.createMany({ 
-          data: images.map((image, index) => ({ 
-            fileName: image.fileName,
-            mimeType: image.mimeType,
-            fileSizeBytes: image.fileSizeBytes,
-            data: Buffer.from(image.data), 
-            projectId: id, 
-            sortOrder: currentCount + index 
-          })) 
-        });
+      const currentCount = await tx.projectImage.count({ where: { projectId: id } });
+      await tx.projectImage.createMany({
+        data: images.map((image, index) => ({
+          fileName: image.fileName,
+          mimeType: image.mimeType,
+          fileSizeBytes: image.fileSizeBytes,
+          data: Buffer.from(image.data),
+          projectId: id,
+          sortOrder: currentCount + index
+        }))
+      });
       return tx.project.findUniqueOrThrow({ where: { id }, include: projectWithBrief });
     });
   },
@@ -234,12 +276,12 @@ export const projectRepository = {
     return prisma.project.delete({ where: { id }, select: { id: true } });
   },
 
-  
+
 
   getImage(projectId: string, imageId: string) {
     return prisma.projectImage.findFirst({ where: { id: imageId, projectId }, select: { data: true, mimeType: true, fileName: true } });
   },
-  
+
   deleteImage(projectId: string, imageId: string) {
     return prisma.projectImage.deleteMany({ where: { id: imageId, projectId } });
   },

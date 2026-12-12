@@ -14,7 +14,6 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
-  UserRound,
   X,
 } from "lucide-react";
 
@@ -22,7 +21,8 @@ import { ProjectCard } from "@/components/ui/project-card";
 import { Button } from "@/components/ui/button";
 import ErrorState from "@/components/ErrorState";
 import { notify } from "@/components/notificationToaster";
-import type { ProjectData, ProjectListItem } from "@/modules/project/types";
+import ProjectSupervisorListSection, { ProjectSupervisorListSectionProps } from "../ProjectSupervisorListSection";
+import type { ProjectListItem, ProjectSupervisor } from "@/modules/project/types";
 import type { PaginationMeta } from "@/shared/utils/pagincation-utils";
 import type { ProjectSearchPayload } from "@/shared/validation/project";
 import { listProjectAction } from "@/Interfaces/getters/project.getters";
@@ -35,12 +35,12 @@ const PAGE_SIZE = 10;
 
 function buildSearchPayload(
   query: string,
-  supervisorName: string,
+  supervisorId: string,
   projectType: ProjectTypeFilter,
 ): ProjectSearchPayload {
   return {
     query: query.trim() || undefined,
-    supervisorName: supervisorName.trim() || undefined,
+    projectSupervisorId: supervisorId.trim() || undefined,
     projectType: projectType === "ALL" ? undefined : projectType,
   };
 }
@@ -91,8 +91,15 @@ function LoadingSkeleton({ locale }: { locale: Locale }) {
   );
 }
 
-export default function ProjectCatalogPage({ locale, isSupervisor }: { locale: Locale, isSupervisor?: boolean }) {
-
+export default function ProjectCatalogPage({
+  locale,
+  isSupervisor,
+  supervisorsList,
+}: {
+  locale: Locale;
+  supervisorsList: ProjectSupervisor[];
+  isSupervisor?: boolean;
+}) {
   const [initialLoading, setInitialLoading] = useState(true);
   const [initialError, setInitialError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
@@ -227,7 +234,7 @@ export default function ProjectCatalogPage({ locale, isSupervisor }: { locale: L
 
   const activeFilterCount = [
     appliedFilters.query,
-    appliedFilters.supervisorName,
+    appliedFilters.projectSupervisorId,
     appliedFilters.projectType,
   ].filter(Boolean).length;
 
@@ -239,6 +246,14 @@ export default function ProjectCatalogPage({ locale, isSupervisor }: { locale: L
 
   const pageEnd = Math.min(currentPage * PAGE_SIZE, totalCount);
 
+  const selectedSupervisor =
+    supervisorsList.find((s) => s.id === supervisorInput) ?? null;
+
+  const selectedSupervisorName = appliedFilters.projectSupervisorId
+    ? supervisorsList.find((s) => s.id === appliedFilters.projectSupervisorId)?.name ??
+    appliedFilters.projectSupervisorId
+    : null;
+
   const appliedFilterLabels = [
     appliedFilters.query
       ? {
@@ -246,9 +261,9 @@ export default function ProjectCatalogPage({ locale, isSupervisor }: { locale: L
         key: "query",
       }
       : null,
-    appliedFilters.supervisorName
+    selectedSupervisorName
       ? {
-        label: `${t(locale, "supervisorFilterPrefix")}: ${appliedFilters.supervisorName}`,
+        label: `${t(locale, "supervisorFilterPrefix")}: ${selectedSupervisorName}`,
         key: "supervisor",
       }
       : null,
@@ -296,13 +311,15 @@ export default function ProjectCatalogPage({ locale, isSupervisor }: { locale: L
             </p>
           </div>
 
-          {isSupervisor ? <Link
-            href="/supervisor/projects/new"
-            className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-lg font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto"
-          >
-            <Plus size={17} />
-            {t(locale, "createProjectButton")}
-          </Link> :
+          {isSupervisor ? (
+            <Link
+              href="/supervisor/projects/new"
+              className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-lg font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto"
+            >
+              <Plus size={17} />
+              {t(locale, "createProjectButton")}
+            </Link>
+          ) : (
             <Badge
               variant="outline"
               className="rounded-full border-primary/30 bg-primary/10 px-4 py-1.5 font-mono text-[16px] font-bold text-primary backdrop-blur-md"
@@ -312,8 +329,9 @@ export default function ProjectCatalogPage({ locale, isSupervisor }: { locale: L
                 ? t(locale, "projectResultSingular")
                 : t(locale, "projectResultPlural")}
             </Badge>
-          }
-          {isSupervisor &&
+          )}
+
+          {isSupervisor && (
             <Button
               type="button"
               variant="outline"
@@ -330,7 +348,7 @@ export default function ProjectCatalogPage({ locale, isSupervisor }: { locale: L
                 </span>
               </a>
             </Button>
-          }
+          )}
         </div>
 
         <div className="grid grid-cols-2 border-t border-border/60 bg-background/20 sm:grid-cols-4">
@@ -393,8 +411,8 @@ export default function ProjectCatalogPage({ locale, isSupervisor }: { locale: L
           {hasActiveFilters && <BadgeFallback count={activeFilterCount} locale={locale} />}
         </div>
 
-        <section className="p-4 sm:p-5">
-          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(200px,0.7fr)]">
+        <section className="space-y-5 p-4 sm:p-5">
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
             {/* Project search */}
             <div className="min-w-0 space-y-2">
               <label
@@ -417,35 +435,6 @@ export default function ProjectCatalogPage({ locale, isSupervisor }: { locale: L
                   onChange={(event) => setQueryInput(event.target.value)}
                   onKeyDown={handleSearchKeyDown}
                   placeholder={t(locale, "projectSearchPlaceholder")}
-                  className="mt-2 min-h-11 w-full min-w-0 rounded-xl border border-border bg-background pl-10 pr-3.5 text-lg outline-none transition-shadow placeholder:text-muted-foreground font-semibold 70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
-                />
-              </div>
-            </div>
-
-            {/* Supervisor name */}
-            <div className="min-w-0 space-y-2">
-              <label
-                htmlFor="project-supervisor"
-                className="text-lg font-semibold"
-              >
-                {t(locale, "projectSupervisorLabel")}
-              </label>
-
-              <div className="relative">
-                <UserRound
-                  size={17}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold"
-                />
-                <input
-                  id="project-supervisor"
-                  name="supervisor"
-                  type="text"
-                  value={supervisorInput}
-                  onChange={(event) =>
-                    setSupervisorInput(event.target.value)
-                  }
-                  onKeyDown={handleSearchKeyDown}
-                  placeholder={t(locale, "supervisorNamePlaceholder")}
                   className="mt-2 min-h-11 w-full min-w-0 rounded-xl border border-border bg-background pl-10 pr-3.5 text-lg outline-none transition-shadow placeholder:text-muted-foreground font-semibold 70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                 />
               </div>
@@ -479,6 +468,36 @@ export default function ProjectCatalogPage({ locale, isSupervisor }: { locale: L
                   {t(locale, "preGraduationProjectType")}
                 </option>
               </select>
+            </div>
+          </div>
+
+          {/* Supervisor selection section */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-lg font-semibold">
+                {t(locale, "projectSupervisorLabel")}
+              </span>
+              {supervisorInput && (
+                <button
+                  type="button"
+                  onClick={() => setSupervisorInput("")}
+                  className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  {t(locale,"remove")}
+                </button>
+              )}
+            </div>
+            <div className="w-fit">
+              <ProjectSupervisorListSection
+                locale={locale}
+                lists={supervisorsList}
+                currentValue={selectedSupervisor}
+                setter={(supervisor) =>
+                  setSupervisorInput((prev) =>
+                    prev === supervisor.id ? "" : supervisor.id,
+                  )
+                }
+              />
             </div>
           </div>
 

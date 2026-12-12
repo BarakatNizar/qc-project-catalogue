@@ -17,6 +17,9 @@ import type {
   DeleteProjectPayload,
   DeleteProjectImagePayload,
   ProjectImagesPayload,
+  CreateProjectSupervisor,
+  UpdateProjectSupervisor,
+  DeleteProjectSupervisor,
 } from "@/shared/validation/project";
 
 // ==========================================
@@ -290,3 +293,117 @@ export async function deleteProjectImageAction(
     return { error: getActionError(error) };
   }
 }
+
+
+
+// ==========================================
+// Create Project Supervisor
+// ==========================================
+
+export async function createProjectSupervisorAction(
+  payload: CreateProjectSupervisor,
+): Promise<{ ok: true } | { error: string }> {
+  const actor = await requireUserForService();
+
+  if ("redirect" in actor) {
+    redirect(actor.redirect);
+  }
+
+  if ("error" in actor) {
+    return { error: actor.error };
+  }
+
+  const { user } = actor;
+
+  try {
+    const result = await projectService.createSupervisor( user, payload );
+
+    if ("error" in result) {
+      return result;
+    }
+
+    revalidatePath(`/supervisor/projects/`);
+    revalidatePath(`/supervisor/projects/new`);
+
+    return { ok: true };
+  } catch (error) {
+    return { error: getActionError(error) };
+  }
+}
+
+
+
+// ==========================================
+// Update Project Supervisor
+// ==========================================
+
+export async function updateProjectSupervisorAction(
+  payload: UpdateProjectSupervisor,
+): Promise<{ ok: true } | { error: string }> {
+  const actor = await requireUserForService();
+
+  if ("redirect" in actor) {
+    redirect(actor.redirect);
+  }
+
+  if ("error" in actor) {
+    return { error: actor.error };
+  }
+
+  const { user } = actor;
+
+  try {
+    const result = await projectService.updateSupervisor( user,payload );
+
+    if ("error" in result) {
+      return result;
+    }
+
+    revalidatePath(`/supervisor/projects/`);
+    revalidatePath(`/supervisor/projects/new`);
+
+    return { ok: true };
+  } catch (error) {
+    return { error: getActionError(error) };
+  }
+}
+
+
+
+
+// ==========================================
+// Delete Project Supervisor
+// ==========================================
+
+export async function deleteProjectSupervisorAction(
+  payload: DeleteProjectSupervisor,
+): Promise<{ ok: true } | { error: string }> {
+  const actor = await requireUserForService();
+
+  if ("redirect" in actor) {
+    redirect(actor.redirect);
+  }
+
+  if ("error" in actor) {
+    return { error: actor.error };
+  }
+
+  const { user } = actor;
+
+  try {
+    const result = await projectService.deleteSupervisor( user,payload );
+
+    if ("error" in result) {
+      return result;
+    }
+
+    revalidatePath(`/supervisor/projects/`);
+    revalidatePath(`/supervisor/projects/new`);
+
+    return { ok: true };
+  } catch (error) {
+    return { error: getActionError(error) };
+  }
+}
+
+

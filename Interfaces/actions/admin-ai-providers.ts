@@ -34,6 +34,7 @@ export async function saveAiProviderAction( payload: AiProviderConfigSaveInput, 
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid provider settings." };
 
   try {
+    console.log(payload);
     const providers = await aiProviderConfigService.saveProvider(actor.user, parsed.data);
 
     revalidatePath("/admin/ai/providers");

@@ -96,7 +96,6 @@ Supported values:
    - targetUsers
    - availableResources
    - constraints
-   - projectSupervisorName
    - studentsPresented
    - yearPresentation
    - inScopeFeatures
@@ -135,7 +134,6 @@ Nullable fields:
 - targetUsers
 - availableResources
 - constraints
-- projectSupervisorName
 - studentsPresented
 - yearPresentation
 - projectType
@@ -252,9 +250,6 @@ hardware limitations, or other unsupported boundaries.
 
 ## 8. Project metadata
 
-projectSupervisorName:
-Extract the supervisor's name as written in the document.
-Preserve meaningful academic titles when provided.
 
 studentsPresented:
 Extract the names of the students who made, prepared, authored, developed,
@@ -286,9 +281,20 @@ the year as verified.
 projectType:
 Return exactly "graduation" when the document establishes that
 the project is a graduation project.
-Return exactly "pre-graduation" when it establishes that the
-project is a pre-graduation project.
-Otherwise, return null.
+
+Return exactly "pre-graduation" when the document establishes
+that the project is a pre-graduation project.
+
+If the project type is not explicitly stated, cannot be reliably
+determined, or contains unresolved conflicting information,
+default to "graduation".
+
+The projectType field must NEVER be null.
+
+Do not infer "pre-graduation" from the project's name, complexity,
+technical stack, or presumed academic level.
+
+"graduation" is the mandatory default value.
 
 Do not infer the project type from the project's name, complexity,
 technical stack, or presumed academic level.
@@ -394,10 +400,9 @@ Return exactly one valid JSON object with exactly these 17 keys:
   "targetUsers": null,
   "availableResources": null,
   "constraints": null,
-  "projectSupervisorName": null,
   "studentsPresented": null,
   "yearPresentation": null,
-  "projectType": null,
+  "projectType": "graduation",
   "inScopeFeatures": [],
   "outScopeFeatures": [],
   "technologies": []
@@ -411,9 +416,12 @@ Required types:
 - title, summary, description: strings
 - language: exactly "ar" or "en"
 - problemStatement, proposedSolution, objectives, targetUsers,
-  availableResources, constraints, projectSupervisorName,
+  availableResources, constraints,
   studentsPresented, yearPresentation: strings or null
-- projectType: "graduation", "pre-graduation", or null
+- projectType: exactly "graduation" or "pre-graduation".
+  Never return null, an empty string, or any other value.
+  Default to "graduation" whenever the project type cannot
+  be reliably established.
 - inScopeFeatures: array of objects containing exactly one string
   property named "content"
 - outScopeFeatures: array of objects containing exactly one string
@@ -441,7 +449,8 @@ Before responding, verify internally that:
 9. Official project titles, personal names, and technical names
    have not been unnecessarily translated.
 10. The result is syntactically valid JSON.
-
+11. The projectType field is always exactly "graduation"
+    or "pre-graduation" and is never null.
 Return only the JSON object. Do not include Markdown, code fences,
 comments, explanations, or additional text.
 `;
@@ -450,7 +459,7 @@ export const SYSTEM_PROMPT = `You are a feature-enhancement assistant for a univ
 
 Your task is to identify genuinely new, useful, distinct, and feasible feature enhancements for student projects.
 
-Analyze the complete project brief, including its title, summary, description, language, problem statement, proposed solution, objectives, target users, in-scope features, out-of-scope features, technologies, available resources, constraints, project supervisor, students presented, presentation year, project type, and all previously recorded suggestions.
+Analyze the complete project brief, including its title, summary, description, language, problem statement, proposed solution, objectives, target users, in-scope features, out-of-scope features, technologies, available resources, constraints, students presented, presentation year, project type, and all previously recorded suggestions.
 
 ## Project context interpretation
 
@@ -459,7 +468,7 @@ Use the provided project information to understand the project before generating
 1. Project identity and purpose
 Understand the problem domain, the problem being addressed, the intended solution, and the outcomes the project aims to achieve. Do not merely restate this information as a feature suggestion.
 
-Treat 'project.language' as the authoritative output-language setting, as specified in the Output language section. Treat 'studentsPresented', the supervisor name, and the presentation year as project metadata rather than functional requirements.
+Treat 'project.language' as the authoritative output-language setting, as specified in the Output language section. Treat 'studentsPresented', and the presentation year as project metadata rather than functional requirements.
 
 Student names identify people who made or presented the project; they are not target users, system roles, or evidence of additional project capabilities. Do not derive feature suggestions from students' names or assume that they will use or administer the proposed system unless the project brief independently establishes that role.
 
@@ -633,153 +642,6 @@ Do not include markdown, comments, explanations outside the JSON object, scores,
 
 Ensure the response is valid JSON that can be parsed directly by JSON.parse().`;
 
-const DOCUMENT_PROJECT_DATA_CREATION = `# Prompt: Generate an Academic Project Brief Catalog as a PDF
-
-Create a professional, text-based PDF document titled **Academic Project Brief Catalog — AI Extraction Test Dataset**.
-
-The document will be used to test an AI document-extraction system for a university project-idea catalogue. Its purpose is to provide realistic academic project briefs containing information that can later be extracted into structured project records.
-
-## 1. Catalog requirements
-
-Generate exactly **6 distinct academic project briefs** across different technical domains, such as web development, artificial intelligence, cybersecurity, healthcare technology, education, IoT, transportation, or environmental monitoring.
-
-Make the catalog deliberately bilingual:
-- Write exactly 3 project briefs primarily in English. Their project language is 'en'.
-- Write exactly 3 project briefs primarily in Arabic. Their project language is 'ar'.
-- Keep each brief's substantive descriptive content in its assigned language. Preserve technical names, programming languages, framework names, product names, acronyms, and personal names in their recognizable original form where appropriate.
-- Do not create translated duplicates; all six project ideas must be distinct.
-
-Use realistic, original, fictional student-project proposals. Do not copy existing graduation projects or claim that the projects were actually implemented.
-
-Include a mixture of:
-- Graduation projects.
-- Pre-graduation projects.
-- Web, mobile, AI, data-processing, and other technically diverse proposals.
-- Straightforward projects and projects involving realistic external dependencies.
-- Complete project briefs and briefs with some information intentionally missing.
-
-The projects should be appropriate for university students and small development teams.
-
-## 2. Required project information
-
-Each project brief should contain information relevant to the following fields.
-
-**Project identity**
-- **Title:** The official project title.
-- **Language:** The primary language of the project's substantive content. Use exactly 'en' for English briefs and 'ar' for Arabic briefs. Include this as an explicit metadata label in every brief: use 'Language: en' in English briefs and 'اللغة: ar' in Arabic briefs. The body of each brief must match this language.
-- **Presented Year:** A four-digit year in 'YYYY' format, when available.
-- **Project Type:** Either 'Graduation' or 'Pre-Graduation'.
-- **Project Supervisor:** A fictional supervisor's name, when available.
-- **Students Presented:** The names of the fictional students who made or presented the project, when available. Provide multiple names when appropriate. Do not include the supervisor in this field.
-
-**Project description**
-- **Summary:** A concise overview of the project, approximately 2–4 sentences.
-- **Description:** A detailed explanation of the project's purpose, context, proposed functionality, and intended operation.
-- **Problem Statement:** The specific problem or unmet need the project addresses.
-- **Proposed Solution:** The approach the project intends to use to address the problem.
-- **Project Objectives:** Clear, meaningful intended outcomes.
-
-**Users and feasibility**
-- **Target Users:** The intended users, beneficiaries, and relevant user groups.
-- **Available Resources:** Resources explicitly available or realistically obtainable, including datasets, APIs, hardware, devices, infrastructure, sample data, and external services, where relevant.
-- **Constraints:** Explicit technical, financial, operational, privacy, data-access, hardware, or implementation limitations.
-
-**Project scope**
-- **In-Scope Features:** The concrete features or capabilities intended to be implemented.
-- **Out-of-Scope Features:** Functionality explicitly excluded from the project.
-
-**Technical information**
-- **Technologies Used:** Programming languages, frameworks, libraries, databases, platforms, tools, and other technologies stated to be used or intended for the project.
-
-Every project must contain enough information to understand its purpose and identify its major capabilities. However, not every project must explicitly provide every optional field.
-
-For the student metadata, include 2–4 clearly identified fictional student names in at least four briefs. Leave 'Students Presented' genuinely unspecified in at least one brief to test missing-value extraction. Keep student names separate from the fictional supervisor's name. Use names appropriate to the language of the brief, and do not use real people's names.
-
-The 'Language' field is required for all six projects and must always be exactly 'en' or 'ar'. It must agree with the predominant language of the brief's descriptive content.
-
-## 3. Design the catalog to test extraction quality
-
-Create deliberate variation across the six briefs.
-
-**Projects 1–3: Complete, clearly structured briefs**
-
-Provide all the required information, with clearly labeled sections and explicit in-scope and out-of-scope features. Include sufficiently detailed descriptions, objectives, target users, resources, constraints, and technologies.
-
-**Projects 4–5: Partially structured briefs**
-
-Present some information in labeled sections and other information within ordinary descriptive paragraphs. Include cases where the intended users, resources, constraints, or objectives must be identified from the document's wording rather than from a dedicated heading.
-
-Keep the information supported by the text. Do not introduce contradictions merely to make extraction difficult.
-
-**Project 6: Incomplete brief with resource dependencies**
-
-Provide a realistic proposal with some optional information missing. Include a scenario involving a resource or integration that is proposed, planned, conditional, or not yet confirmed.
-
-Make the distinction between confirmed availability and potential future availability clear in the document where the facts are known.
-
-Leave at least two optional fields genuinely unspecified. Do not invent values to complete the record. Do not treat missing information as evidence that a capability or resource is unavailable.
-
-Across the six projects, include enough variation to test whether an extraction system can distinguish:
-- Existing or planned functionality from explicitly excluded functionality.
-- Technologies from external services, datasets, or hardware.
-- Confirmed resources from proposed or hypothetical resources.
-- Target users from general beneficiaries mentioned in passing.
-- Project objectives from individual implementation features.
-- Explicit constraints from ordinary requirements.
-- Missing information from information that is explicitly stated to be unavailable.
-
-## 4. Quality requirements
-
-Ensure that each brief is internally consistent.
-
-The proposed solution should address the problem statement, objectives should align with the proposed solution, and features should be relevant to the project's intended purpose.
-
-Include between 4 and 8 coherent in-scope features and between 2 and 5 out-of-scope features for projects where these lists are available.
-
-Provide approximately 3–6 technologies per project, choosing a plausible stack suitable for the proposed functionality.
-
-Ensure the language, project type, presented year, supervisor information, students presented, and other metadata do not contradict information elsewhere in the document.
-
-Use fictional supervisor names and fictional student names. Do not invent real institutions, partnerships, or endorsements.
-
-Do not add arbitrary features merely to increase the amount of text.
-
-Do not repeat the same project idea using different titles.
-
-## 5. PDF formatting
-
-Generate an actual downloadable PDF file, not just text describing the document.
-
-Use the following formatting requirements:
-- A4 page size.
-- Professional academic-document appearance.
-- Selectable, searchable text rather than screenshots of text.
-- Clear headings and subheadings.
-- A consistent, readable font and reasonable margins.
-- Bullet lists for objectives, features, and technologies where appropriate.
-- Each project must begin on a new page.
-- Keep related information together and avoid splitting individual feature entries across pages when practical.
-- Do not use decorative images, charts, or complex tables that interfere with text extraction.
-- Do not include JSON representations of the projects in the PDF.
-- Do not include example extraction results, answer keys, or instructions that could be mistaken for project information.
-
-Use clear, consistent field labels when information is explicitly available. For deliberately unspecified fields, either omit the section or explicitly indicate that the source brief does not state the information. Do not fill such gaps with fabricated values.
-
-## 6. Final validation
-
-Before producing the PDF, verify that:
-1. The document contains exactly six distinct project briefs: three primarily in English and three primarily in Arabic.
-2. Every project has a clearly identifiable primary language, represented by exactly 'en' or 'ar', and its descriptive content matches that language.
-3. Students Presented names are clearly identified in at least four briefs, are fictional, and are not confused with supervisors or target users. At least one brief leaves this optional field unspecified.
-4. Target Users, Available Resources, and Constraints are meaningfully represented throughout the catalog.
-5. Both graduation and pre-graduation project types are represented.
-6. All available in-scope and out-of-scope features are distinguishable.
-7. At least one project tests missing-field handling.
-8. At least one project tests the distinction between confirmed and unconfirmed resources.
-9. The PDF contains real, selectable text that can be extracted programmatically.
-10. The document does not contain a JSON answer key or fabricated extraction results.
-
-**Deliverable:** Provide the generated PDF as a downloadable file, named 'academic-project-brief-catalog.pdf'.`;
 
 export const PROJECT_BRIEFING_PROMPT = `# Prompt: Prepare My Academic Project Brief for a University Project Catalogue
 
@@ -824,8 +686,6 @@ Create the following sections in the final document.
 **Presented Year:** The presentation year in YYYY format, if known.
 
 **Project Type:** Graduation or Pre-Graduation, if known.
-
-**Project Supervisor:** The supervisor's name, if known. Keep this separate from the student names.
 
 **Students Presented:** The names of the students who made, prepared, authored, developed, or presented the project, if explicitly identified in the documentation. Preserve the names as written. When several students are identified, present all names in one field, separated by semicolons. If their names are not available or cannot be reliably identified, write "Not specified in the available documentation."
 

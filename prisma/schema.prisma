@@ -82,6 +82,8 @@ model User {
 model Project {
   id String @id @default(uuid()) @db.Uuid
 
+  projectSupervisorId String? @db.Uuid @map("projectSupervisorNameid")
+  
   title       String @db.VarChar(200)
   summary     String @db.VarChar(5000)
   description String @db.Text
@@ -91,7 +93,7 @@ model Project {
   problemStatement      String              @db.Text
   proposedSolution      String              @db.Text
   objectives            String              @db.Text
-  projectSupervisorName String?             @db.VarChar(160)
+  
   features              ProjectFeature[]
   technologies          ProjectTechnology[]
   targetUsers           String?             @db.Text
@@ -105,6 +107,8 @@ model Project {
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
+  projectSupervisor ProjectSuperVisor? @relation(fields: [projectSupervisorId], references: [id], onDelete: SetNull)
+  
   images              ProjectImage[]
   suggestionResponses AiSuggestionResponse[]
   suggestions         AiSuggestion[]
@@ -113,8 +117,15 @@ model Project {
 
   @@index([visibility, projectType, createdAt])
   @@index([title])
-  @@index([projectSupervisorName])
   @@map("projects")
+}
+
+
+model ProjectSuperVisor {
+  id             String  @id @default(uuid()) @db.Uuid
+  supervisorName String @db.VarChar(160)
+  projects Project[]
+  @@unique([supervisorName])
 }
 
 model ProjectFeature {
@@ -182,8 +193,8 @@ model AiProviderConfig {
 
   suggestionResponses AiSuggestionResponse[]
 
-  @@index([enabled, sortOrder])
   @@unique([sortOrder])
+  @@index([enabled, sortOrder])
   @@map("ai_provider_configs")
 }
 
@@ -306,6 +317,7 @@ model TranslationProviderConfig {
   sortOrder       Int                     @default(0)
   createdAt       DateTime                @default(now())
   updatedAt       DateTime                @updatedAt
+
   @@unique([sortOrder])
   @@index([enabled, sortOrder])
   @@map("translation_provider_configs")

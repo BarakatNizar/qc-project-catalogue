@@ -5,9 +5,7 @@ import { cookies } from "next/headers";
 import { APPLICATION_LANGUAGE_COOKIE } from "@/modules/translation/constants/language.constants";
 import type { TranslationLanguage, TranslationResult } from "@/modules/translation/types/translation.types";
 
-export async function setApplicationLanguageAction(
-  language: TranslationLanguage,
-): Promise<TranslationResult<TranslationLanguage>> {
+export async function setApplicationLanguageAction( language: TranslationLanguage ): Promise<TranslationResult<TranslationLanguage>> {
   if (language !== "en" && language !== "ar") {
     return { error: "Unsupported application language." };
   }

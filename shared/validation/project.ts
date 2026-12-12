@@ -45,7 +45,7 @@ export function checkImageId_Schema(id: string): ValidationResult {
 
 const projectSearchSchema = z.object({
   query: z.string().trim().max(200, "Search query must not exceed 200 characters.").optional(),
-  supervisorName: z.string().trim().max(160, "Supervisor name must not exceed 160 characters.").optional(),
+  projectSupervisorId: z.uuid().optional(),
   projectType: z.enum(["PRE_GRADUATION", "GRADUATION"],
     "Select a valid project type.").optional(),
 });
@@ -152,9 +152,7 @@ export const createProjectSchema = z.object({
     .max(12000, "Project Constraints must not exceed 12000 characters.")
     .optional(),
 
-  projectSupervisorName: projectTextSchema
-    .max(40, "Supervisor name must not exceed 40 characters.")
-    .optional(),
+  projectSupervisorId: z.uuid().optional().nullable(),
 
   studentsPresented: projectTextSchema
     .max(140, "Students names must not exceed 140 characters.")
@@ -231,10 +229,7 @@ export const updateProjectDataSchema = z.object({
     .nullable()
     .optional(),
 
-  projectSupervisorName: createProjectSchema.shape.projectSupervisorName
-    .unwrap()
-    .nullable()
-    .optional(),
+  projectSupervisorId: createProjectSchema.shape.projectSupervisorId,
 
   studentdsPresented: createProjectSchema.shape.studentsPresented
     .unwrap()
@@ -371,5 +366,94 @@ export function checkProjectImage_Delete_Schema(
     };
   }
 
+  return { ok: true };
+}
+
+
+
+
+
+
+// ==========================================
+// Create Project Supervisor
+// ==========================================
+
+export const createProjectSupervisor = z.object({
+  name: z.string().min(2).max(160),
+});
+
+export type CreateProjectSupervisor = z.infer<
+  typeof createProjectSupervisor
+>;
+
+export function checkProjectSupervisor_Create_Schema(
+  payload: CreateProjectSupervisor,
+): ValidationResult {
+  const parsed = createProjectSupervisor.safeParse(payload);
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      reason: `Invalid project supervisor create payload: ${parsed.error.issues
+        .map((issue) => issue.message)
+        .join(", ")}`,
+    };
+  }
+  return { ok: true };
+}
+
+
+// ==========================================
+// Update Project Supervisor
+// ==========================================
+export const updateProjectSupervisor = z.object({
+  id: z.uuid(),
+  name:z.string().min(2).max(160)
+});
+
+export type UpdateProjectSupervisor = z.infer<
+  typeof updateProjectSupervisor
+>;
+
+export function checkProjectSupervisor_Update_Schema(
+  payload: UpdateProjectSupervisor,
+): ValidationResult {
+  const parsed = updateProjectSupervisor.safeParse(payload);
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      reason: `Invalid project supervisor update payload: ${parsed.error.issues
+        .map((issue) => issue.message)
+        .join(", ")}`,
+    };
+  }
+  return { ok: true };
+}
+
+// ==========================================
+// Delete Project Supervisor
+// ==========================================
+export const deleteProjectSupervisor = z.object({
+  id: z.uuid(),
+});
+
+export type DeleteProjectSupervisor = z.infer<
+  typeof deleteProjectSupervisor
+>;
+
+export function checkProjectSupervisor_Delete_Schema(
+  payload: DeleteProjectSupervisor,
+): ValidationResult {
+  const parsed = deleteProjectSupervisor.safeParse(payload);
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      reason: `Invalid project supervisor delete payload: ${parsed.error.issues
+        .map((issue) => issue.message)
+        .join(", ")}`,
+    };
+  }
   return { ok: true };
 }

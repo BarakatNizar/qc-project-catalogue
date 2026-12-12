@@ -3,6 +3,7 @@ import { ProjectData } from "../types";
 
 export const projectWithBrief = {
   features: { orderBy: [{ scope: "asc" as const }, { sortOrder: "asc" as const }] },
+  projectSupervisor:{select:{id:true, supervisorName:true}},
   technologies: { orderBy: { sortOrder: "asc" as const } },
   images: { select: { id: true, mimeType: true, fileName: true, fileSizeBytes: true, sortOrder: true, createdAt: true }, orderBy: { sortOrder: "asc" as const } },
   _count: { select: { images: true, suggestions: true } },
@@ -11,7 +12,7 @@ export const projectWithBrief = {
 export type ProjectRecord = Prisma.ProjectGetPayload<{ include: typeof projectWithBrief }>;
 
 export function toProjectDto(project: ProjectRecord):ProjectData {
-  return {...project, counts:project._count}
+  return {...project, counts:project._count, projectSupervisor:project.projectSupervisor ? {id:project.projectSupervisor.id, name:project.projectSupervisor.supervisorName}:null }
   // return {
   //   id: project.id,
   //   title: project.title,

@@ -9,7 +9,6 @@ import { authorize } from "@/core/authorization/authorization-layer";
 import { AppError, toSafeMessage } from "@/core/errors/app-error";
 import {
   projectRepository,
-  type ProjectWriteData,
 } from "@/modules/project/repositories/project-repository";
 import { toProjectDto } from "@/modules/project/mappers/project-mapper";
 import { projectCacheService } from "@/modules/project/cache/project-cache.service";
@@ -23,12 +22,15 @@ import type {
   CreateProjectPayload,
   UpdateProjectData,
   ProjectSearchPayload,
-  UpdateProjectPayload,
+  CreateProjectSupervisor,
+  UpdateProjectSupervisor,
+  DeleteProjectSupervisor,
 } from "@/shared/validation/project";
 import type {
   ProjectData,
   ProjectListItem,
   ProjectRestDetails,
+  ProjectSupervisor,
 } from "@/modules/project/types";
 import type {
   ProjectCacheLanguage,
@@ -106,7 +108,7 @@ function toProjectListItem(
     language,
     title: project.title,
     summary: project.summary,
-    projectSupervisorName: project.projectSupervisorName,
+    projectSupervisor: project.projectSupervisor,
     projectType: project.projectType,
     visibility: project.visibility,
     technologies: project.technologies,
@@ -188,7 +190,7 @@ function toProjectDataFromCache(
     proposedSolution: details.proposedSolution,
     language,
     objectives: details.objectives,
-    projectSupervisorName: list.projectSupervisorName,
+    projectSupervisor: list.projectSupervisor,
     studentsPresented: details.studentsPresented,
     projectType: list.projectType,
     visibility: list.visibility,
@@ -475,13 +477,10 @@ async function translateDetailsOrOriginal(
 // Cache Refresh After Mutations
 // ==========================================
 
-function mergeListMetadata(
-  cached: ProjectListItem,
-  source: ProjectListItem,
-): ProjectListItem {
+function mergeListMetadata(cached: ProjectListItem, source: ProjectListItem,): ProjectListItem {
   return {
     ...cached,
-    projectSupervisorName: source.projectSupervisorName,
+    projectSupervisor: source.projectSupervisor,
     projectType: source.projectType,
     visibility: source.visibility,
     technologies: source.technologies,
@@ -655,19 +654,21 @@ export const projectService = {
   // List Projects
   // ==========================================
 
-  async listProjects(
-    actor: ServerUser,
-    search: ProjectSearchPayload = {},
-    page = 1,
-    pageSize = 10,
-    targetLanguage: Language = "en",
-  ): Promise<ProjectListResult | ServiceError> {
+  async getProjectSupervisors(): Promise<{ data: ProjectSupervisor[] } | ServiceError> {
     try {
-      if (
-        actor.role !== "SUPERVISOR" &&
-        actor.role !== "STUDENT" &&
-        actor.role !== "ADMIN"
-      ) {
+      const data = await projectRepository.listProjectSupervisors();
+      if (!data) return { error: "Not Found Any Supervisor" }
+      const mapped: ProjectSupervisor[] = data.map(supervisor => ({ id: supervisor.id, name: supervisor.supervisorName }));
+      return { data: mapped };
+    } catch (error) {
+      return toServiceError(error);
+    }
+  },
+
+
+  async listProjects(actor: ServerUser, search: ProjectSearchPayload = {}, page = 1, pageSize = 10, targetLanguage: Language = "en",): Promise<ProjectListResult | ServiceError> {
+    try {
+      if ( actor.role !== "SUPERVISOR" && actor.role !== "STUDENT" && actor.role !== "ADMIN" ) {
         return toServiceError(new AppError("FORBIDDEN"));
       }
 
@@ -680,7 +681,7 @@ export const projectService = {
       // pagination belong to PostgreSQL. Project payloads are then cache-first.
       const { ids, totalCount } = await projectRepository.listIds({
         query: search.query,
-        supervisorName: search.supervisorName,
+        projectSupervisorId: search.projectSupervisorId,
         projectType: search.projectType,
         includeHidden: actor.role === "SUPERVISOR",
         page,
@@ -1025,4 +1026,60 @@ export const projectService = {
       return toServiceError(error);
     }
   },
+
+
+
+
+  // ==========================================
+  // Create Project Supervisor
+  // ==========================================
+
+  async createSupervisor(actor: ServerUser, newSupervisor: CreateProjectSupervisor): Promise<ServiceSuccess | ServiceError> {
+    try {
+      authorize(actor, "PROJECT_MANAGE");
+      await projectRepository.createSupervisor(newSupervisor.name);
+
+      // Image previews/counts live in the list cache resource.
+      return { ok: true };
+    } catch (error) {
+      return toServiceError(error);
+    }
+  },
+
+
+  // ==========================================
+  // Update Project Supervisor
+  // ==========================================
+
+  async updateSupervisor(actor: ServerUser, data: UpdateProjectSupervisor,): Promise<ServiceSuccess | ServiceError> {
+    try {
+      authorize(actor, "PROJECT_MANAGE");
+      const { id, name } = data;
+      await projectRepository.updateSupervisor(id, name);
+
+      return { ok: true };
+    } catch (error) {
+      return toServiceError(error);
+    }
+  },
+
+
+  // ==========================================
+  // Delete Project Supervisor
+  // ==========================================
+  async deleteSupervisor(
+    actor: ServerUser,
+    data: DeleteProjectSupervisor,
+  ): Promise<ServiceSuccess | ServiceError> {
+    try {
+      authorize(actor, "PROJECT_MANAGE");
+      const { id } = data;
+      await projectRepository.deleteSupervisor(id);
+
+      return { ok: true };
+    } catch (error) {
+      return toServiceError(error);
+    }
+  },
+
 };

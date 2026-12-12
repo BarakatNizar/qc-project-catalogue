@@ -4,8 +4,7 @@ import { z } from "zod";
 export const extractedProjectResponseSchema = z.object({
   language: z.enum(Language, "Select a valid project language."),
   title: z
-    .string("Project title is required.").trim()
-    .min(1, "Project title cannot be empty."),
+    .string("Project title is required.").trim(),
   summary: z
     .string("Project summary is required.").trim()
     .min(1, "Project summary cannot be empty."),
@@ -18,21 +17,15 @@ export const extractedProjectResponseSchema = z.object({
   targetUsers: z.string().trim().nullable().optional(),
   availableResources: z.string().trim().nullable().optional(),
   constraints: z.string().trim().nullable().optional(),
-  projectSupervisorName: z
-    .string()
-    .trim()
-    .min(1, "Supervisor name cannot be empty.")
-    .nullable()
-    .optional(),
   studentsPresented: z
     .string()
     .trim()
     .min(1, "Students presented field cannot be empty.")
-    .optional(),
+    .optional().nullable(),
   yearPresentation: z
     .string()
-    .max(6, "Presentation year must not exceed 6 characters.")
-    .optional(),
+    .optional().nullable(),
+    // .max(6, "Presentation year must not exceed 6 characters.")
   projectType: z
     .enum(
       [
@@ -44,8 +37,7 @@ export const extractedProjectResponseSchema = z.object({
         "graduation",
       ],
       "Select a valid project type."
-    )
-    .default("Graduation"),
+    ).optional().default("Graduation"),
   inScopeFeatures: z.array(
     z.object({
       content: z

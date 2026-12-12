@@ -32,7 +32,11 @@ import {
 
 import { notify } from "@/components/notificationToaster";
 import { Button } from "@/components/ui/button";
-import type { ExtractedProject, ProjectData } from "@/modules/project/types";
+import type {
+  ExtractedProject,
+  ProjectData,
+  ProjectSupervisor,
+} from "@/modules/project/types";
 import type { Locale } from "@/shared/i18n/dictionary";
 import { t } from "@/shared/i18n/dictionary";
 import type {
@@ -47,6 +51,7 @@ import {
 } from "@/Interfaces/actions/projects.actions";
 import FileScannerUploader from "./ProjectFileScannerUploader";
 import { Language } from "@prisma/client";
+import ProjectSupervisorListSection from "./ProjectSupervisorListSection";
 
 type Props = {
   project?: ProjectData;
@@ -67,7 +72,7 @@ type SectionCardProps = {
 
 const inputClass =
   "w-full min-w-0 rounded-xl border border-border/70 bg-background/65 px-3.5 py-3 text-[17px] text-foreground " +
-  "placeholder:text-muted-foreground/70 outline-none transition-colors " +
+  "placeholder:/70 outline-none transition-colors " +
   "focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-60";
 
 const textareaClass = inputClass + " min-h-28 resize-y leading-6";
@@ -98,7 +103,7 @@ function SectionCard({
               {title}
             </h2>
 
-            <p className="mt-1 max-w-3xl text-lg leading-6 text-muted-foreground">
+            <p className="mt-1 max-w-3xl text-lg leading-6 ">
               {description}
             </p>
           </div>
@@ -139,7 +144,7 @@ function FieldLabel({
 
 function FieldHint({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-1.5 text-[15px] leading-5 text-muted-foreground">
+    <p className="mt-1.5 text-[15px] leading-5 ">
       {children}
     </p>
   );
@@ -147,13 +152,20 @@ function FieldHint({ children }: { children: ReactNode }) {
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_COUNT = 4;
-const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+]);
 
 function bytesToBase64(bytes: Uint8Array): string {
   let binary = "";
   const chunkSize = 0x8000;
   for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length)));
+    binary += String.fromCharCode(
+      ...bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length)),
+    );
   }
   return btoa(binary);
 }
@@ -190,7 +202,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
   // Initial values for change detection comparison
   const initialTitle = project?.title ?? "";
   const initialProjectType = project?.projectType ?? "GRADUATION";
-  const initialProjectSupervisorName = project?.projectSupervisorName ?? "";
+  const initialProjectSupervisor: ProjectSupervisor | null = project?.projectSupervisor ?? null;
   const initialStudentsPresented = project?.studentsPresented ?? "";
   const initialLanguage = project?.language ?? locale;
   const initialSummary = project?.summary ?? "";
@@ -227,29 +239,28 @@ export function ProjectForm({ project, locale = "en" }: Props) {
   // Form States
   const [title, setTitle] = useState(initialTitle);
   const [projectType, setProjectType] = useState<ProjectType>(initialProjectType);
-  const [projectSupervisorName, setProjectSupervisorName] = useState(
-    initialProjectSupervisorName
-  );
+  const [selectedSupervisor, setSelectedSupervisor] =
+    useState<ProjectSupervisor | null>(initialProjectSupervisor);
   const [studentsPresented, setStudentsPresented] = useState(
-    initialStudentsPresented
+    initialStudentsPresented,
   );
   const [language, setLanguage] = useState<Language>(initialLanguage);
   const [summary, setSummary] = useState(initialSummary);
   const [description, setDescription] = useState(initialDescription);
   const [problemStatement, setProblemStatement] = useState(
-    initialProblemStatement
+    initialProblemStatement,
   );
   const [proposedSolution, setProposedSolution] = useState(
-    initialProposedSolution
+    initialProposedSolution,
   );
   const [objectives, setObjectives] = useState(initialObjectives);
   const [targetUsers, setTargetUsers] = useState(initialTargetUsers);
   const [availableResources, setAvailableResources] = useState(
-    initialAvailableResources
+    initialAvailableResources,
   );
   const [constraints, setConstraints] = useState(initialConstraints);
   const [yearPresentation, setYearPresentation] = useState(
-    initialYearPresentation
+    initialYearPresentation,
   );
   const [inScope, setInScope] = useState(initialInScope);
   const [outScope, setOutScope] = useState(initialOutScope);
@@ -272,7 +283,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
     return (
       title !== initialTitle ||
       projectType !== initialProjectType ||
-      projectSupervisorName !== initialProjectSupervisorName ||
+      (selectedSupervisor?.id ?? "") !== (initialProjectSupervisor?.id ?? "") ||
       studentsPresented !== initialStudentsPresented ||
       language !== initialLanguage ||
       summary !== initialSummary ||
@@ -293,7 +304,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
     isEditing,
     title,
     projectType,
-    projectSupervisorName,
+    selectedSupervisor,
     studentsPresented,
     language,
     summary,
@@ -311,7 +322,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
     selectedImages,
     initialTitle,
     initialProjectType,
-    initialProjectSupervisorName,
+    initialProjectSupervisor,
     initialStudentsPresented,
     initialLanguage,
     initialSummary,
@@ -339,36 +350,35 @@ export function ProjectForm({ project, locale = "en" }: Props) {
     setAvailableResources(extracted.availableResources || "");
     setConstraints(extracted.constraints || "");
     setYearPresentation(extracted.yearPresentation || "");
-    setProjectSupervisorName(extracted.projectSupervisorName || "");
     setStudentsPresented(extracted.studentsPresented || "");
     setLanguage(extracted.language || locale);
 
     const normalizedType = extracted.projectType?.toLowerCase() || "";
     setProjectType(
-      normalizedType.includes("pre") ? "PRE_GRADUATION" : "GRADUATION"
+      normalizedType.includes("pre") ? "PRE_GRADUATION" : "GRADUATION",
     );
 
     setInScope(
       extracted.inScopeFeatures
         ?.map((feature) => feature.content)
-        .join("\n") || ""
+        .join("\n") || "",
     );
 
     setOutScope(
       extracted.outScopeFeatures
         ?.map((feature) => feature.content)
-        .join("\n") || ""
+        .join("\n") || "",
     );
 
     setTechnologies(
       extracted.technologies
         ?.map((technology) => technology.content)
-        .join("\n") || ""
+        .join("\n") || "",
     );
 
     notify.success(
       t(locale, "projectScannedSuccessfully"),
-      t(locale, "projectScannedFieldsPopulated")
+      t(locale, "projectScannedFieldsPopulated"),
     );
   };
 
@@ -399,22 +409,31 @@ export function ProjectForm({ project, locale = "en" }: Props) {
 
           if (title !== initialTitle) changedData.title = title;
           if (summary !== initialSummary) changedData.summary = summary;
-          if (description !== initialDescription) changedData.description = description;
+          if (description !== initialDescription)
+            changedData.description = description;
           if (problemStatement !== initialProblemStatement)
             changedData.problemStatement = problemStatement;
           if (proposedSolution !== initialProposedSolution)
             changedData.proposedSolution = proposedSolution;
-          if (objectives !== initialObjectives) changedData.objectives = objectives;
+          if (objectives !== initialObjectives)
+            changedData.objectives = objectives;
           if (availableResources !== initialAvailableResources)
             changedData.availableResources = availableResources;
-          if (constraints !== initialConstraints) changedData.constraints = constraints;
-          if (targetUsers !== initialTargetUsers) changedData.targetUsers = targetUsers;
+          if (constraints !== initialConstraints)
+            changedData.constraints = constraints;
+          if (targetUsers !== initialTargetUsers)
+            changedData.targetUsers = targetUsers;
           if (yearPresentation !== initialYearPresentation)
             changedData.yearPresentation = yearPresentation;
-          if (projectSupervisorName !== initialProjectSupervisorName)
-            changedData.projectSupervisorName = projectSupervisorName;
-          if (projectType !== initialProjectType) changedData.projectType = projectType;
-          if (inScope !== initialInScope) changedData.inScopeFeatures = inScopeFeatures;
+          
+          if ( (selectedSupervisor?.id ?? "") !== (initialProjectSupervisor?.id ?? "") ) {
+            changedData.projectSupervisorId = selectedSupervisor?.id ?? null;
+          }
+          
+          if (projectType !== initialProjectType)
+            changedData.projectType = projectType;
+          if (inScope !== initialInScope)
+            changedData.inScopeFeatures = inScopeFeatures;
           if (outScope !== initialOutScope)
             changedData.outOfScopeFeatures = outOfScopeFeatures;
           if (technologies !== initialTechnologies)
@@ -441,7 +460,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
 
           notify.success(
             t(locale, "projectUpdated"),
-            t(locale, "projectChangesSaved")
+            t(locale, "projectChangesSaved"),
           );
 
           router.push(`/supervisor/projects/${project.id}`);
@@ -466,7 +485,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
           problemStatement,
           proposedSolution,
           objectives,
-          projectSupervisorName,
+          projectSupervisorId: selectedSupervisor?.id ?? null,
           projectType,
           inScopeFeatures,
           outOfScopeFeatures,
@@ -485,7 +504,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
         } else {
           notify.success(
             t(locale, "projectCreated"),
-            t(locale, "projectAddedToCatalogue")
+            t(locale, "projectAddedToCatalogue"),
           );
 
           router.push("/supervisor/projects");
@@ -497,7 +516,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
     });
   };
 
-  const handleDeleteImage = (imageId: string, image?:any) => {
+  const handleDeleteImage = (imageId: string, image?: any) => {
     if (!project) return;
 
     const payload: DeleteProjectImagePayload = {
@@ -509,14 +528,11 @@ export function ProjectForm({ project, locale = "en" }: Props) {
       const result = await deleteProjectImageAction(payload);
 
       if ("error" in result) {
-        notify.error(
-          t(locale, "failedToDeleteImage"),
-          result.error
-        );
+        notify.error(t(locale, "failedToDeleteImage"), result.error);
       } else {
         notify.success(
           t(locale, "imageRemoved"),
-          t(locale, "projectImageDeleted")
+          t(locale, "projectImageDeleted"),
         );
 
         router.refresh();
@@ -635,27 +651,6 @@ export function ProjectForm({ project, locale = "en" }: Props) {
 
           <div className="min-w-0">
             <FieldLabel
-              htmlFor="project-supervisor"
-              icon={<UserRound size={20} />}
-            >
-              {t(locale, "supervisorName")}
-            </FieldLabel>
-
-            <input
-              id="project-supervisor"
-              className={inputClass}
-              type="text"
-              maxLength={160}
-              value={projectSupervisorName}
-              onChange={(event) =>
-                setProjectSupervisorName(event.target.value)
-              }
-              placeholder={t(locale, "supervisorName")}
-            />
-          </div>
-
-          <div className="min-w-0">
-            <FieldLabel
               htmlFor="project-students"
               icon={<UserRound size={20} />}
             >
@@ -698,6 +693,40 @@ export function ProjectForm({ project, locale = "en" }: Props) {
             <FieldHint>{t(locale, "presentationYearHint")}</FieldHint>
           </div>
 
+          {/* Supervisor Selection */}
+          <div className="flex min-w-0 flex-col gap-2.5">
+            <div className="flex min-w-0 items-center justify-between gap-3">
+              <span className="flex min-w-0 items-center gap-2 text-lg font-semibold text-foreground">
+                <UserRound size={20} className="shrink-0 text-primary" />
+                <span className="truncate">{t(locale, "supervisorName")}</span>
+              </span>
+
+              {selectedSupervisor && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedSupervisor(null)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                >
+                  <X size={14} />
+                  <span>{t(locale, "remove")}</span>
+                </button>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-border/70 bg-background/40 p-3 sm:p-4">
+              <ProjectSupervisorListSection
+                locale={locale}
+                currentValue={selectedSupervisor}
+                setter={(supervisor) =>
+                  setSelectedSupervisor((prev) =>
+                    prev?.id === supervisor.id ? null : supervisor,
+                  )
+                }
+                canCreate
+              />
+            </div>
+          </div>
+
           <div className="min-w-0 md:col-span-2 xl:col-span-3">
             <FieldLabel
               htmlFor="project-summary"
@@ -722,7 +751,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <FieldHint>{t(locale, "shortSummaryHint")}</FieldHint>
 
-              <span className="text-[15px] tabular-nums text-muted-foreground">
+              <span className="text-[15px] tabular-nums ">
                 {summary.length}/500
               </span>
             </div>
@@ -1003,13 +1032,13 @@ export function ProjectForm({ project, locale = "en" }: Props) {
             {t(locale, "uploadImages")}
           </label>
 
-          <p className="mt-1 text-[15px] leading-5 text-muted-foreground">
+          <p className="mt-1 text-[15px] leading-5 ">
             {t(locale, "uploadImagesHint")}
           </p>
 
           <input
             id="project-images"
-            className="mt-4 block w-full min-w-0 cursor-pointer text-lg text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-2 file:text-lg file:font-semibold file:text-primary-foreground hover:file:bg-primary/90"
+            className="mt-4 block w-full min-w-0 cursor-pointer text-lg  file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-2 file:text-lg file:font-semibold file:text-primary-foreground hover:file:bg-primary/90"
             type="file"
             accept="image/jpeg,image/png,image/webp,image/avif"
             multiple
@@ -1028,7 +1057,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
                 {t(locale, "currentImages")}
               </h3>
 
-              <span className="text-[15px] text-muted-foreground">
+              <span className="text-[15px] ">
                 {project.images.length} {t(locale, "attachedCount")}
               </span>
             </div>
@@ -1058,7 +1087,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
                     </a>
 
                     <div className="flex min-w-0 items-center justify-between gap-2 px-1 pt-3">
-                      <p className="min-w-0 truncate text-[15px] text-muted-foreground">
+                      <p className="min-w-0 truncate text-[15px] ">
                         {image.fileName ?? t(locale, "projectImage")}
                       </p>
 
@@ -1089,7 +1118,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
                 : t(locale, "creatingProjectBrief")}
             </p>
 
-            <p className="text-[15px] text-muted-foreground">
+            <p className="text-[15px] ">
               {t(locale, "requiredFieldsAsterisk")}
             </p>
           </div>
@@ -1131,7 +1160,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
 
 function BadgeCount({ count }: { count: number }) {
   return (
-    <span className="inline-flex min-w-7 shrink-0 items-center justify-center rounded-full border border-border/70 bg-background/70 px-2 py-1 text-[15px] font-semibold tabular-nums text-muted-foreground">
+    <span className="inline-flex min-w-7 shrink-0 items-center justify-center rounded-full border border-border/70 bg-background/70 px-2 py-1 text-[15px] font-semibold tabular-nums ">
       {count}
     </span>
   );

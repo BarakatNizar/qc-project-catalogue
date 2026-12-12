@@ -58,7 +58,7 @@ function formatProjectText(
 ): string {
   if (!value) return "";
 
-  return value.replace(/\.\s*/g, ".\n\n").replace(/;\s*/g, ".\n");
+  return value.replace(/\.\s*/g, ".\n").replace(/;\s*/g, " ");
 }
 
 function SectionHeading({
@@ -400,7 +400,7 @@ export async function ProjectDetails({
                   </p>
 
                   <p className="mt-1 break-words text-lg font-semibold">
-                    {project.projectSupervisorName ||
+                    {project.projectSupervisor?.name.trim() ||
                       t(locale, "notSpecified")}
                   </p>
                 </div>
@@ -438,6 +438,16 @@ export async function ProjectDetails({
                     : t(locale, "hiddenFromStudents")}
                 </span>
               </div>
+            </div>
+
+            <div className="rounded-xl border border-border/60 bg-card/60 p-3">
+              <p className="text-[16px] text-muted-foreground font-semibold">
+                {t(locale, "projectLanguage")}
+              </p>
+
+              <p className="mt-1 break-words text-lg font-semibold">
+                {project.language==='ar' ? "العربية" : "English"}
+              </p>
             </div>
 
             <div className="rounded-xl border border-border/60 bg-card/60 p-3">
@@ -725,7 +735,7 @@ export async function ProjectDetails({
               </MetadataRow>
 
               <MetadataRow label={t(locale, "projectSupervisor")}>
-                {project.projectSupervisorName || t(locale, "notSpecified")}
+                {project.projectSupervisor?.name.trim() || t(locale, "notSpecified")}
               </MetadataRow>
 
               <MetadataRow label={t(locale, "created")}>

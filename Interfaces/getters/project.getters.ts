@@ -95,3 +95,20 @@ export async function getProjectSuggestionsAction(projectId: string) {
   const response = await aiService.listSuggestions(user, projectId, locale)
   return response
 }
+
+
+export async function getProjectSupervisorsList() {
+
+  const actor = await requireUserForService();
+
+  if ("redirect" in actor) {
+    redirect(actor.redirect);
+  }
+
+  if ("error" in actor) {
+    return { error: actor.error };
+  }
+  
+  const response = await projectService.getProjectSupervisors();
+  return response
+}

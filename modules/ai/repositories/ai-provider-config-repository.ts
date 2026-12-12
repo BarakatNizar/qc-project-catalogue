@@ -40,16 +40,25 @@ function ordered<T extends { sortOrder: number; createdAt: Date; id: string }>(r
     (a, b) => a.sortOrder - b.sortOrder || a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id),
   );
 }
-
 async function normalizeOrder(
   tx: Prisma.TransactionClient,
   rows: AiProviderConfigRow[],
 ): Promise<void> {
-  await Promise.all(
-    rows.map((row, sortOrder) =>
-      tx.aiProviderConfig.update({ where: { id: row.id }, data: { sortOrder } }),
-    ),
-  );
+  // Pass 1: move to unique negative values to clear @@unique([sortOrder]) conflicts
+  for (let index = 0; index < rows.length; index++) {
+    await tx.aiProviderConfig.update({
+      where: { id: rows[index].id },
+      data: { sortOrder: -(index + 1) },
+    });
+  }
+
+  // Pass 2: assign final contiguous 0-based order
+  for (let sortOrder = 0; sortOrder < rows.length; sortOrder++) {
+    await tx.aiProviderConfig.update({
+      where: { id: rows[sortOrder].id },
+      data: { sortOrder },
+    });
+  }
 }
 
 export const aiProviderConfigRepository = {

@@ -40,6 +40,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { t, type Locale } from "@/shared/i18n/dictionary";
 import { APPLICATION_LANGUAGE_COOKIE } from "@/modules/translation/constants/language.constants";
+import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
 
 const PAGE_SIZE = 10;
 
@@ -81,12 +82,11 @@ export default function SupervisorsPage() {
 
   // Read the application language from the qc_locale cookie.
   useEffect(() => {
-    const languageCookie = document.cookie
-      .split("; ")
-      .find((cookie) => cookie.startsWith("qc_locale"));
-    // console.log(document)
-    const cookieValue = languageCookie?.split("=")[1];
-    setLocale(cookieValue === "ar" ? "ar" : "en");
+    (async ()=>{
+      const locale = await getCurrentApplicationLanguage();
+      setLocale(locale);
+    })();
+
   }, []);
 
   const [initialLoading, setInitialLoading] = useState(true);

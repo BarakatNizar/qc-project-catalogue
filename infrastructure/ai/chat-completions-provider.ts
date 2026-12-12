@@ -138,7 +138,7 @@ export class ChatCompletionsProvider implements AiProvider {
         },
       });
 
-      const response = await axios.post<unknown>(`${baseUrl}/chat/completions`, {
+      const response = await axios.post<unknown>(`${baseUrl}`, {
         model: this.config.model,
         response_format: { type: "json_object" },
         messages: options.messages,
@@ -233,12 +233,13 @@ export class ChatCompletionsProvider implements AiProvider {
       operation: "project_extraction",
       context,
       temperature: 0.2,
-      maxTokens: 50000,
+      maxTokens: 60000,
       messages: [
         { role: "system", content: DOCUMENT_EXTRACTION_SYSTEM_PROMPT },
         { role: "user", content: documentText },
       ],
     });
+    
     return {
       ...result,
       provider: this.providerType,
