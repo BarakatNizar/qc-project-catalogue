@@ -387,7 +387,7 @@ because another field is ambiguous.
 
 ## 12. Output structure
 
-Return exactly one valid JSON object with exactly these 17 keys:
+Return exactly one valid JSON object with exactly these 16 keys:
 
 {
   "title": "",
@@ -429,7 +429,7 @@ Required types:
 - technologies: array of objects containing exactly one string
   property named "content"
 
-All 17 keys must be present.
+All 16 keys must be present.
 Do not add any extra keys.
 Do not return objects, arrays, or numbers where strings are required.
 Do not return strings where arrays are required.
