@@ -874,7 +874,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
               className={textareaClass}
               minLength={20}
               rows={5}
-              maxLength={200}
+              maxLength={12000}
               value={targetUsers}
               onChange={(event) => setTargetUsers(event.target.value)}
               placeholder={t(locale, "targetUsersPlaceholder")}
@@ -895,11 +895,9 @@ export function ProjectForm({ project, locale = "en" }: Props) {
               id="resources-details"
               className={textareaClass}
               rows={5}
-              maxLength={300}
+              maxLength={12000}
               value={availableResources}
-              onChange={(event) =>
-                setAvailableResources(event.target.value)
-              }
+              onChange={(event) => setAvailableResources(event.target.value)}
               placeholder={t(locale, "availableResourcesPlaceholder")}
             />
 
@@ -918,7 +916,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
               id="project-constraints"
               className={textareaClass}
               minLength={20}
-              maxLength={1500}
+              maxLength={12000}
               rows={5}
               value={constraints}
               onChange={(event) => setConstraints(event.target.value)}
