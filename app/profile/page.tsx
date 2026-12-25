@@ -38,7 +38,7 @@ export default function ProfilePage() {
   useEffect(() => {
     const languageCookie = document.cookie
       .split("; ")
-      .find((cookie) => cookie.startsWith("qc_locale"))
+      .find((cookie) => cookie.startsWith("app-language"))
       ?.split("=")[1];
 
     if (languageCookie === "ar" || languageCookie === "en") {
