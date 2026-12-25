@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  ChevronDown,
   Loader2,
   Pencil,
   Plus,
   Trash2,
   UserRound,
+  X,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -28,14 +30,15 @@ import {
 } from "@/Interfaces/actions/projects.actions";
 import { Language } from "@prisma/client";
 import { t } from "@/shared/i18n/dictionary";
+import { cn } from "@/lib/utils";
 
 export interface ProjectSupervisorListSectionProps {
   lists?: ProjectSupervisor[];
-  setter?: (supervisor: ProjectSupervisor) => void;
+  setter?: (supervisor: ProjectSupervisor | null) => void;
   viewOnly?: boolean;
   currentValue?: ProjectSupervisor | null;
   canCreate?: boolean;
-
+  variant?: "card" | "inline";
   locale: Language;
 }
 
@@ -45,6 +48,7 @@ export function ProjectSupervisorListSection({
   viewOnly = false,
   currentValue = null,
   canCreate = false,
+  variant = "card",
   locale,
 }: ProjectSupervisorListSectionProps) {
   const [supervisors, setSupervisors] = useState<ProjectSupervisor[]>(
@@ -71,7 +75,6 @@ export function ProjectSupervisorListSection({
     useState<ProjectSupervisor | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Keep local state synchronized if parent passes a `lists` prop
   useEffect(() => {
     if (lists !== undefined) {
       setSupervisors(lists);
@@ -109,18 +112,15 @@ export function ProjectSupervisorListSection({
 
   const handleSelectChange = (selectedId: string) => {
     if (viewOnly || !setter) return;
-    const found = supervisors.find((item) => item.id === selectedId);
-    if (found) {
-      setter(found);
+    if (!selectedId) {
+      setter(null);
+      return;
     }
+    const found = supervisors.find((item) => item.id === selectedId) ?? null;
+    setter(found);
   };
 
   // --- Create ---
-  const handleOpenCreate = () => {
-    setNewName("");
-    setCreateOpen(true);
-  };
-
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = newName.trim();
@@ -147,14 +147,14 @@ export function ProjectSupervisorListSection({
       setCreateOpen(false);
       setNewName("");
 
-      // Refresh list if fetched or dynamically managed
       if (lists === undefined) {
         await fetchSupervisors();
       } else {
-        setSupervisors((prev) => [
-          ...prev,
-          { id: crypto.randomUUID(), name: trimmed },
-        ]);
+        const created =
+          "data" in result && result.data && typeof result.data === "object" && "id" in result.data
+            ? (result.data as ProjectSupervisor)
+            : { id: crypto.randomUUID(), name: trimmed };
+        setSupervisors((prev) => [...prev, created]);
       }
     } catch {
       notify.error(
@@ -167,11 +167,6 @@ export function ProjectSupervisorListSection({
   };
 
   // --- Update ---
-  const handleOpenEdit = (supervisor: ProjectSupervisor) => {
-    setEditingSupervisor(supervisor);
-    setEditName(supervisor.name);
-  };
-
   const handleUpdateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingSupervisor) return;
@@ -241,6 +236,10 @@ export function ProjectSupervisorListSection({
         prev.filter((item) => item.id !== deletingSupervisor.id),
       );
 
+      if (currentValue?.id === deletingSupervisor.id && setter) {
+        setter(null);
+      }
+
       notify.success(
         t(locale, "supervisorDeletedTitle"),
         t(locale, "supervisorDeletedDesc").replace(
@@ -259,7 +258,6 @@ export function ProjectSupervisorListSection({
     }
   };
 
-  // View-only mode: just show the supervisor name(s)
   if (viewOnly) {
     if (currentValue) {
       return (
@@ -294,39 +292,50 @@ export function ProjectSupervisorListSection({
   }
 
   return (
-    <div className="w-full max-w-xl space-y-3 rounded-2xl border border-border/70 bg-card p-4">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <UserRound className="size-4 text-primary" />
-          <label
-            htmlFor="project-supervisor-select"
-            className="text-sm font-bold"
-          >
-            {t(locale, "projectSupervisors")}
-          </label>
-        </div>
+    <div
+      className={cn(
+        "w-full space-y-2.5",
+        variant === "card" &&
+          "max-w-xl rounded-2xl border border-border/70 bg-card p-4",
+      )}
+    >
+      {variant === "card" && (
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <UserRound className="size-4 text-primary" />
+            <label
+              htmlFor="project-supervisor-select"
+              className="text-sm font-bold"
+            >
+              {t(locale, "projectSupervisors")}
+            </label>
+          </div>
 
-        {canCreate && (
-          <Button
-            type="button"
-            size="sm"
-            onClick={handleOpenCreate}
-            className="gap-1.5 rounded-xl"
-          >
-            <Plus className="size-4" />
-            {t(locale, "addNewProjectSupervisor")}
-          </Button>
-        )}
-      </div>
+          {canCreate && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setNewName("");
+                setCreateOpen(true);
+              }}
+              className="gap-1.5 rounded-xl"
+            >
+              <Plus className="size-4" />
+              {t(locale, "addNewProjectSupervisor")}
+            </Button>
+          )}
+        </div>
+      )}
 
       {isLoading ? (
-        <div className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
+        <div className="flex min-h-11 items-center gap-2 rounded-xl border border-border/70 bg-background px-3.5 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin text-primary" />
           <span>{t(locale, "loadingData")}</span>
         </div>
       ) : loadError ? (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-          <span>{loadError}</span>
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
+          <span className="truncate">{loadError}</span>
           <Button
             type="button"
             variant="outline"
@@ -338,34 +347,76 @@ export function ProjectSupervisorListSection({
         </div>
       ) : (
         <div className="flex items-center gap-2">
-          <select
-            id="project-supervisor-select"
-            value={currentValue?.id ?? ""}
-            disabled={!setter || supervisors.length === 0}
-            onChange={(e) => handleSelectChange(e.target.value)}
-            className="h-10 flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <option value="" disabled>
-              {supervisors.length === 0
-                ? t(locale, "noSupervisorsFound")
-                : t(locale, "projectSupervisors")}
-            </option>
-            {supervisors.map((supervisor) => (
-              <option key={supervisor.id} value={supervisor.id}>
-                {supervisor.name}
+          <div className="relative flex-1">
+            <UserRound
+              size={16}
+              className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
+            <select
+              id="project-supervisor-select"
+              value={currentValue?.id ?? ""}
+              disabled={!setter || supervisors.length === 0}
+              onChange={(e) => handleSelectChange(e.target.value)}
+              className="min-h-11 w-full appearance-none rounded-xl border border-border bg-background pe-10 ps-10 text-base font-medium outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <option value="">
+                {supervisors.length === 0
+                  ? t(locale, "noSupervisorsFound")
+                  : t(locale, "allSupervisorsOption")}
               </option>
-            ))}
-          </select>
+              {supervisors.map((supervisor) => (
+                <option key={supervisor.id} value={supervisor.id}>
+                  {supervisor.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={16}
+              className="pointer-events-none absolute end-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
+          </div>
+
+          {currentValue && setter && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label={t(locale, "remove")}
+              onClick={() => setter(null)}
+              className="size-11 shrink-0 rounded-xl"
+            >
+              <X className="size-4" />
+            </Button>
+          )}
+
+          {canCreate && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label={t(locale, "addNewProjectSupervisor")}
+              onClick={() => {
+                setNewName("");
+                setCreateOpen(true);
+              }}
+              className="size-11 shrink-0 rounded-xl"
+            >
+              <Plus className="size-4" />
+            </Button>
+          )}
 
           {canCreate && currentValue && (
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1.5">
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
                 aria-label={`Edit ${currentValue.name}`}
-                onClick={() => handleOpenEdit(currentValue)}
-                className="size-10 rounded-xl"
+                onClick={() => {
+                  setEditingSupervisor(currentValue);
+                  setEditName(currentValue.name);
+                }}
+                className="size-11 rounded-xl"
               >
                 <Pencil className="size-4" />
               </Button>
@@ -375,7 +426,7 @@ export function ProjectSupervisorListSection({
                 size="icon"
                 aria-label={`Delete ${currentValue.name}`}
                 onClick={() => setDeletingSupervisor(currentValue)}
-                className="size-10 rounded-xl text-destructive hover:text-destructive"
+                className="size-11 rounded-xl text-destructive hover:text-destructive"
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -384,7 +435,7 @@ export function ProjectSupervisorListSection({
         </div>
       )}
 
-      {/* Create Supervisor Dialog */}
+      {/* Create / Edit / Delete dialogs remain unchanged */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="p-5 pt-8 sm:max-w-xl">
           <form onSubmit={handleCreateSubmit}>
@@ -394,12 +445,8 @@ export function ProjectSupervisorListSection({
                 {t(locale, "addNewProjectSupervisorLabel")}
               </DialogDescription>
             </DialogHeader>
-
             <div className="my-4 space-y-2">
-              <label
-                htmlFor="new-supervisor-name"
-                className="text-sm font-medium"
-              >
+              <label htmlFor="new-supervisor-name" className="text-sm font-medium">
                 {t(locale, "supervisorName")}
               </label>
               <input
@@ -412,21 +459,11 @@ export function ProjectSupervisorListSection({
                 className="flex h-10 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
-
             <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isCreating}
-                onClick={() => setCreateOpen(false)}
-              >
+              <Button type="button" variant="outline" disabled={isCreating} onClick={() => setCreateOpen(false)}>
                 {t(locale, "cancel")}
               </Button>
-              <Button
-                type="submit"
-                disabled={isCreating || !newName.trim()}
-                className="gap-1.5"
-              >
+              <Button type="submit" disabled={isCreating || !newName.trim()} className="gap-1.5">
                 {isCreating && <Loader2 className="size-4 animate-spin" />}
                 {t(locale, "create")}
               </Button>
@@ -435,7 +472,6 @@ export function ProjectSupervisorListSection({
         </DialogContent>
       </Dialog>
 
-      {/* Update Supervisor Dialog */}
       <Dialog
         open={Boolean(editingSupervisor)}
         onOpenChange={(open) => {
@@ -446,16 +482,10 @@ export function ProjectSupervisorListSection({
           <form onSubmit={handleUpdateSubmit}>
             <DialogHeader>
               <DialogTitle>{t(locale, "editProjectSupervisor")}</DialogTitle>
-              <DialogDescription>
-                {t(locale, "editProjectSupervisorLabel")}
-              </DialogDescription>
+              <DialogDescription>{t(locale, "editProjectSupervisorLabel")}</DialogDescription>
             </DialogHeader>
-
             <div className="my-4 space-y-2">
-              <label
-                htmlFor="edit-supervisor-name"
-                className="text-sm font-medium"
-              >
+              <label htmlFor="edit-supervisor-name" className="text-sm font-medium">
                 {t(locale, "supervisorName")}
               </label>
               <input
@@ -466,27 +496,12 @@ export function ProjectSupervisorListSection({
                 autoFocus
                 className="flex h-10 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
-              {!editName.trim() && (
-                <p className="text-xs text-destructive">
-                  {t(locale, "notAllowed")}
-                </p>
-              )}
             </div>
-
             <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isUpdating}
-                onClick={() => setEditingSupervisor(null)}
-              >
+              <Button type="button" variant="outline" disabled={isUpdating} onClick={() => setEditingSupervisor(null)}>
                 {t(locale, "cancel")}
               </Button>
-              <Button
-                type="submit"
-                disabled={isUpdating || !editName.trim()}
-                className="gap-1.5"
-              >
+              <Button type="submit" disabled={isUpdating || !editName.trim()} className="gap-1.5">
                 {isUpdating && <Loader2 className="size-4 animate-spin" />}
                 {t(locale, "saveChanges")}
               </Button>
@@ -495,7 +510,6 @@ export function ProjectSupervisorListSection({
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Dialog */}
       <Dialog
         open={Boolean(deletingSupervisor)}
         onOpenChange={(open) => {
@@ -507,28 +521,14 @@ export function ProjectSupervisorListSection({
             <DialogTitle>{t(locale, "deleteProjectSupervisor")}</DialogTitle>
             <DialogDescription>
               {t(locale, "deleteProjectSupervisorLabel")}{" "}
-              <span className="font-semibold text-foreground">
-                {deletingSupervisor?.name}
-              </span>
+              <span className="font-semibold text-foreground">{deletingSupervisor?.name}</span>
             </DialogDescription>
           </DialogHeader>
-
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isDeleting}
-              onClick={() => setDeletingSupervisor(null)}
-            >
+            <Button type="button" variant="outline" disabled={isDeleting} onClick={() => setDeletingSupervisor(null)}>
               {t(locale, "cancel")}
             </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={isDeleting}
-              onClick={() => void handleConfirmDelete()}
-              className="gap-1.5"
-            >
+            <Button type="button" variant="destructive" disabled={isDeleting} onClick={() => void handleConfirmDelete()} className="gap-1.5">
               {isDeleting && <Loader2 className="size-4 animate-spin" />}
               {t(locale, "delete")}
             </Button>

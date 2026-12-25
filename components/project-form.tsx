@@ -425,11 +425,11 @@ export function ProjectForm({ project, locale = "en" }: Props) {
             changedData.targetUsers = targetUsers;
           if (yearPresentation !== initialYearPresentation)
             changedData.yearPresentation = yearPresentation;
-          
-          if ( (selectedSupervisor?.id ?? "") !== (initialProjectSupervisor?.id ?? "") ) {
+
+          if ((selectedSupervisor?.id ?? "") !== (initialProjectSupervisor?.id ?? "")) {
             changedData.projectSupervisorId = selectedSupervisor?.id ?? null;
           }
-          
+
           if (projectType !== initialProjectType)
             changedData.projectType = projectType;
           if (inScope !== initialInScope)
@@ -535,7 +535,7 @@ export function ProjectForm({ project, locale = "en" }: Props) {
           t(locale, "projectImageDeleted"),
         );
 
-        router.refresh();
+        router.replace("/supervisor/projects");
       }
     });
   };
@@ -717,11 +717,8 @@ export function ProjectForm({ project, locale = "en" }: Props) {
               <ProjectSupervisorListSection
                 locale={locale}
                 currentValue={selectedSupervisor}
-                setter={(supervisor) =>
-                  setSelectedSupervisor((prev) =>
-                    prev?.id === supervisor.id ? null : supervisor,
-                  )
-                }
+                setter={(supervisor) => setSelectedSupervisor((prev) => supervisor === null ? null : prev?.id === supervisor.id ? null : supervisor,)}
+
                 canCreate
               />
             </div>

@@ -33,15 +33,6 @@ import ChangeProjectVisibility from "./changeProjectVisibility";
 import DeleteProjectButton from "./deleteProjectButton";
 import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
 
-type Suggestion = {
-  id: string;
-  projectId: string;
-  responseId: string;
-  title: string;
-  content: string;
-  createdAt: Date;
-};
-
 type ProjectDetailsProps = {
   project: ProjectData;
   canRequestAi?: boolean;

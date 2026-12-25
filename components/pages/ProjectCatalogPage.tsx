@@ -331,24 +331,6 @@ export default function ProjectCatalogPage({
             </Badge>
           )}
 
-          {isSupervisor && (
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11 w-fit justify-center gap-2 rounded-xl border-border/70 bg-background/60 px-10"
-            >
-              <a
-                href="/project-dataset-phishaware.pdf"
-                download="project-dataset-phishaware.pdf"
-                className="flex items-center gap-2"
-              >
-                <Download size={16} />
-                <span className="text-[16px]">
-                  download a project pdf to test (Project DataSet)
-                </span>
-              </a>
-            </Button>
-          )}
         </div>
 
         <div className="grid grid-cols-2 border-t border-border/60 bg-background/20 sm:grid-cols-4">
@@ -393,39 +375,61 @@ export default function ProjectCatalogPage({
       </header>
 
       {/* Search and filters */}
-      <section className="overflow-hidden rounded-2xl border border-border/70 bg-card">
-        <div className="flex min-w-0 items-start gap-3 border-b border-border/60 p-4 sm:p-5">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-border/70 bg-background text-primary">
-            <SlidersHorizontal size={18} />
-          </span>
-
-          <div className="min-w-0 flex-1">
-            <h2 className="font-bold">
-              {t(locale, "findProjectHeading")}
-            </h2>
-            <p className="mt-1 text-lg leading-6 text-muted-foreground font-semibold">
-              {t(locale, "findProjectDescription")}
-            </p>
+      <section
+        aria-labelledby="search-filters-heading"
+        className="rounded-2xl border border-border/70 bg-card shadow-xs"
+      >
+        {/* Header bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-4 py-3.5 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+              <SlidersHorizontal size={17} />
+            </span>
+            <div className="min-w-0">
+              <h2 id="search-filters-heading" className="text-base font-bold sm:text-lg">
+                {t(locale, "findProjectHeading")}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {t(locale, "findProjectDescription")}
+              </p>
+            </div>
           </div>
 
-          {hasActiveFilters && <BadgeFallback count={activeFilterCount} locale={locale} />}
+          <div className="flex items-center gap-2">
+            {hasActiveFilters && (
+              <>
+                <BadgeFallback count={activeFilterCount} locale={locale} />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleClearFilters}
+                  disabled={isPending}
+                  className="h-9 gap-1.5 rounded-xl text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcw size={14} />
+                  {t(locale, "resetFiltersButton")}
+                </Button>
+              </>
+            )}
+          </div>
         </div>
 
-        <section className="space-y-5 p-4 sm:p-5">
-          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
-            {/* Project search */}
-            <div className="min-w-0 space-y-2">
+        {/* Controls */}
+        <div className="space-y-4 p-4 sm:p-6">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
+            {/* Keyword search */}
+            <div className="space-y-1.5 lg:col-span-5">
               <label
                 htmlFor="project-query"
-                className="text-lg font-semibold"
+                className="block text-sm font-semibold text-foreground"
               >
                 {t(locale, "searchProjectsLabel")}
               </label>
-
               <div className="relative">
                 <Search
                   size={17}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold"
+                  className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
                 />
                 <input
                   id="project-query"
@@ -435,116 +439,45 @@ export default function ProjectCatalogPage({
                   onChange={(event) => setQueryInput(event.target.value)}
                   onKeyDown={handleSearchKeyDown}
                   placeholder={t(locale, "projectSearchPlaceholder")}
-                  className="mt-2 min-h-11 w-full min-w-0 rounded-xl border border-border bg-background pl-10 pr-3.5 text-lg outline-none transition-shadow placeholder:text-muted-foreground font-semibold 70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                  className="min-h-11 w-full rounded-xl border border-border bg-background pe-9 ps-10 text-base font-medium outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                 />
+                {queryInput && (
+                  <button
+                    type="button"
+                    aria-label={t(locale, "remove")}
+                    onClick={() => setQueryInput("")}
+                    className="absolute end-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    <X size={15} />
+                  </button>
+                )}
               </div>
             </div>
 
-            {/* Project type */}
-            <div className="min-w-0 space-y-2">
+            {/* Supervisor selector */}
+            <div className="space-y-1.5 lg:col-span-4">
               <label
-                htmlFor="project-type"
-                className="text-lg font-semibold"
+                htmlFor="project-supervisor-select"
+                className="block text-sm font-semibold text-foreground"
               >
-                {t(locale, "projectTypeLabel")}
-              </label>
-
-              <select
-                id="project-type"
-                name="projectType"
-                value={typeInput}
-                onChange={(event) =>
-                  setTypeInput(event.target.value as ProjectTypeFilter)
-                }
-                className="mt-2 min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3.5 text-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
-              >
-                <option value="ALL">
-                  {t(locale, "allProjectTypesOption")}
-                </option>
-                <option value="GRADUATION">
-                  {t(locale, "graduationProjectType")}
-                </option>
-                <option value="PRE_GRADUATION">
-                  {t(locale, "preGraduationProjectType")}
-                </option>
-              </select>
-            </div>
-          </div>
-
-          {/* Supervisor selection section */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-lg font-semibold">
                 {t(locale, "projectSupervisorLabel")}
-              </span>
-              {supervisorInput && (
-                <button
-                  type="button"
-                  onClick={() => setSupervisorInput("")}
-                  className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                >
-                  {t(locale,"remove")}
-                </button>
-              )}
-            </div>
-            <div className="w-fit">
+              </label>
               <ProjectSupervisorListSection
+                variant="inline"
                 locale={locale}
                 lists={supervisorsList}
                 currentValue={selectedSupervisor}
-                setter={(supervisor) =>
-                  setSupervisorInput((prev) =>
-                    prev === supervisor.id ? "" : supervisor.id,
-                  )
-                }
+                setter={(supervisor) => setSupervisorInput(supervisor?.id ?? "")}
               />
             </div>
-          </div>
 
-          <div className="mt-5 flex flex-col gap-3 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              {hasActiveFilters ? (
-                <>
-                  <span className="text-[16px] text-muted-foreground font-semibold">
-                    {t(locale, "appliedFiltersLabel")}
-                  </span>
-                  {appliedFilterLabels.map((item) =>
-                    item ? (
-                      <span
-                        key={item.key}
-                        className="inline-flex max-w-full items-center rounded-lg border border-primary/20 bg-primary/[0.06] px-2.5 py-1 text-[16px] font-medium text-foreground"
-                      >
-                        <span className="break-words">{item.label}</span>
-                      </span>
-                    ) : null,
-                  )}
-                </>
-              ) : (
-                <p className="text-[16px] text-muted-foreground font-semibold">
-                  {t(locale, "noFiltersAppliedMessage")}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              {hasActiveFilters && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={handleClearFilters}
-                  disabled={isPending}
-                  className="min-h-10 gap-2 rounded-xl"
-                >
-                  <RotateCcw size={14} />
-                  {t(locale, "resetFiltersButton")}
-                </Button>
-              )}
-
+            {/* Primary apply action */}
+            <div className="lg:col-span-3">
               <Button
                 type="button"
                 onClick={handleFilterSubmit}
                 disabled={isPending}
-                className="min-h-11 w-full gap-2 rounded-xl px-5 sm:w-auto"
+                className="min-h-11 w-full gap-2 rounded-xl px-5 font-semibold"
               >
                 {isPending ? (
                   <Loader2 size={16} className="animate-spin" />
@@ -557,9 +490,87 @@ export default function ProjectCatalogPage({
               </Button>
             </div>
           </div>
-        </section>
-      </section>
 
+          {/* Segmented project type pills */}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="me-1 text-sm font-semibold text-muted-foreground">
+              {t(locale, "projectTypeLabel")}:
+            </span>
+
+            {(
+              [
+                { value: "ALL", label: t(locale, "allProjectTypesOption") },
+                { value: "GRADUATION", label: t(locale, "graduationProjectType") },
+                {
+                  value: "PRE_GRADUATION",
+                  label: t(locale, "preGraduationProjectType"),
+                },
+              ] as const
+            ).map((option) => {
+              const active = typeInput === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTypeInput(option.value)}
+                  className={
+                    active
+                      ? "inline-flex min-h-9 items-center rounded-full border border-primary bg-primary px-3.5 py-1.5 text-sm font-semibold text-primary-foreground shadow-xs transition-colors"
+                      : "inline-flex min-h-9 items-center rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                  }
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Applied filter chips */}
+          <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3.5">
+            {hasActiveFilters ? (
+              <>
+                <span className="text-sm font-semibold text-muted-foreground">
+                  {t(locale, "appliedFiltersLabel")}
+                </span>
+                {appliedFilterLabels.map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => {
+                      const nextFilters: ProjectSearchPayload = { ...appliedFilters };
+                      if (item.key === "query") {
+                        nextFilters.query = undefined;
+                        setQueryInput("");
+                      } else if (item.key === "supervisor") {
+                        nextFilters.projectSupervisorId = undefined;
+                        setSupervisorInput("");
+                      } else if (item.key === "type") {
+                        nextFilters.projectType = undefined;
+                        setTypeInput("ALL");
+                      }
+                      setAppliedFilters(nextFilters);
+                      setCurrentPage(1);
+                      void loadProjects(1, nextFilters);
+                    }}
+                    className="group inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/8 px-3 py-1 text-sm font-medium text-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10"
+                  >
+                    <span>{item.label}</span>
+                    <X
+                      size={13}
+                      className="text-muted-foreground group-hover:text-destructive"
+                    />
+                  </button>
+                ))}
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {t(locale, "noFiltersAppliedMessage")}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
       {/* Results */}
       <section
         aria-labelledby="project-results-heading"
