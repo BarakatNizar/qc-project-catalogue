@@ -127,7 +127,7 @@ export function ProjectBriefingTools({ locale='en' }: Props) {
               <ClipboardCopy size={16} />
             )}
 
-            <span className="text-[16px]">
+            <span className="text-xs sm:text-[16px]">
               {isCopying
                 ? t(locale, "projectBriefingRetrievingPrompt")
                 : copied
