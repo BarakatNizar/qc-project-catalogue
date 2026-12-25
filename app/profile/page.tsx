@@ -27,23 +27,29 @@ import { updateProfileAction } from "@/Interfaces/actions/auth.actions";
 import type { UserDto } from "@/modules/user/mappers/user-mapper";
 import type { UpdateProfilePayload } from "@/shared/validation/user";
 import { t, type Locale } from "@/shared/i18n/dictionary";
+import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
 
 export default function ProfilePage() {
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useState<Locale>("ar");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [profile, setProfile] = useState<UserDto | null>(null);
   const [saving, setSaving] = useState(false);
+  
+  const getLocaleLang=async ()=>{
+    try {
+      if(!loading) setLoading(true)
+      const resLocale = await getCurrentApplicationLanguage();
+      if(resLocale)
+        setLocale(resLocale as Locale);
+      setLoading(false);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   useEffect(() => {
-    const languageCookie = document.cookie
-      .split("; ")
-      .find((cookie) => cookie.startsWith("app-language"))
-      ?.split("=")[1];
-
-    if (languageCookie === "ar" || languageCookie === "en") {
-      setLocale(languageCookie);
-    }
+    getLocaleLang();
   }, []);
 
   useEffect(() => {
