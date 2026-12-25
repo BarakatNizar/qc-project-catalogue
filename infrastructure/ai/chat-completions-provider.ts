@@ -233,7 +233,7 @@ export class ChatCompletionsProvider implements AiProvider {
       operation: "project_extraction",
       context,
       temperature: 0.2,
-      maxTokens: 120000,
+      maxTokens: 30000,
       messages: [
         { role: "system", content: DOCUMENT_EXTRACTION_SYSTEM_PROMPT },
         { role: "user", content: documentText },
