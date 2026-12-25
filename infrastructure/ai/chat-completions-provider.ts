@@ -120,7 +120,7 @@ export class ChatCompletionsProvider implements AiProvider {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (this.config.apiKey) headers.Authorization = `Bearer ${this.config.apiKey}`;
       if (this.config.provider === "OPENROUTER") {
-        headers["HTTP-Referer"] = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+        // headers["HTTP-Referer"] = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
         headers["X-Title"] = "Qalamoon Compass";
       }
 
