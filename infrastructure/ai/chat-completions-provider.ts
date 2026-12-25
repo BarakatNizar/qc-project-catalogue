@@ -213,7 +213,7 @@ export class ChatCompletionsProvider implements AiProvider {
     const result = await this.requestJson({
       operation: "suggestions",
       context,
-      maxTokens: 10000,
+      maxTokens: 18000,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: JSON.stringify(input) },
@@ -233,7 +233,7 @@ export class ChatCompletionsProvider implements AiProvider {
       operation: "project_extraction",
       context,
       temperature: 0.2,
-      maxTokens: 60000,
+      maxTokens: 120000,
       messages: [
         { role: "system", content: DOCUMENT_EXTRACTION_SYSTEM_PROMPT },
         { role: "user", content: documentText },
