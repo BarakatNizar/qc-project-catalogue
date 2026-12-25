@@ -297,6 +297,7 @@ export async function ProjectDetails({
     project.projectType === "GRADUATION"
       ? t(locale, "graduationProject")
       : t(locale, "preGraduationProject");
+  console.log("PROJECT DATA: ", project);
 
   return (
     <main className="w-full min-w-0 space-y-5 px-3 pb-10 pt-3 sm:space-y-6 sm:px-5 lg:px-8 xl:px-10 2xl:px-12">
@@ -380,20 +381,40 @@ export async function ProjectDetails({
 
             <div className="mt-6 flex min-w-0 flex-col gap-4 border-t border-border/60 pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-start gap-2.5">
-                <UserCheck
-                  size={20}
-                  className="mt-0.5 shrink-0 text-primary"
-                />
 
-                <div className="min-w-0">
-                  <p className="text-[16px] text-muted-foreground font-semibold">
-                    {t(locale, "projectSupervisor")}
-                  </p>
+                <div className="flex min-w-0 items-start gap-2.5">
+                  <UserCheck
+                    size={20}
+                    className="mt-0.5 shrink-0 text-primary"
+                  />
 
-                  <p className="mt-1 break-words text-lg font-semibold">
-                    {project.projectSupervisor?.name.trim() ||
-                      t(locale, "notSpecified")}
-                  </p>
+                  <div className="min-w-0">
+                    <p className="text-[16px] text-muted-foreground font-semibold">
+                      {t(locale, "projectSupervisor")}
+                    </p>
+
+                    <p className="mt-1 break-words text-lg font-semibold">
+                      {project.projectSupervisor?.name.trim() ||
+                        t(locale, "notSpecified")}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex min-w-0 items-start gap-2.5">
+                  <Users
+                    size={20}
+                    className="mt-0.5 shrink-0 text-primary"
+                  />
+
+                  <div className="min-w-0">
+                    <p className="text-[16px] text-muted-foreground font-semibold">
+                      {t(locale, "presentedStudent")}
+                    </p>
+
+                    <p className="mt-1 break-words text-[16px] font-semibold">
+                      {project.studentsPresented?.trim() ||
+                        t(locale, "notSpecified")}
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -416,11 +437,10 @@ export async function ProjectDetails({
 
               <div className="mt-2 flex items-center gap-2">
                 <span
-                  className={`size-2 shrink-0 rounded-full ${
-                    project.visibility === "VISIBLE"
+                  className={`size-2 shrink-0 rounded-full ${project.visibility === "VISIBLE"
                       ? "bg-success"
                       : "bg-muted-foreground/50"
-                  }`}
+                    }`}
                 />
 
                 <span className="text-lg font-semibold">
@@ -437,7 +457,7 @@ export async function ProjectDetails({
               </p>
 
               <p className="mt-1 break-words text-lg font-semibold">
-                {project.language==='ar' ? "العربية" : "English"}
+                {project.language === 'ar' ? "العربية" : "English"}
               </p>
             </div>
 
@@ -555,38 +575,38 @@ export async function ProjectDetails({
           {(project.targetUsers ||
             project.availableResources ||
             project.constraints) && (
-            <Panel className="shadow shadow-lg shadow-primary/20 border border-primary/40 bg-primary/10">
-              <SectionHeading
-                icon={<Layers3 size={26} />}
-                eyebrow={t(locale, "planningContext")}
-                title={t(locale, "operationalParameters")}
-                description={t(locale, "operationalParametersDesc")}
-              />
-
-              <div className="mt-5 space-y-3">
-                <ExpandableSection
-                  title={t(locale, "targetUsers")}
-                  content={project.targetUsers}
-                  icon={<Users size={20} />}
-                  locale={locale}
+              <Panel className="shadow shadow-lg shadow-primary/20 border border-primary/40 bg-primary/10">
+                <SectionHeading
+                  icon={<Layers3 size={26} />}
+                  eyebrow={t(locale, "planningContext")}
+                  title={t(locale, "operationalParameters")}
+                  description={t(locale, "operationalParametersDesc")}
                 />
 
-                <ExpandableSection
-                  title={t(locale, "availableResources")}
-                  content={project.availableResources}
-                  icon={<Wrench size={20} />}
-                  locale={locale}
-                />
+                <div className="mt-5 space-y-3">
+                  <ExpandableSection
+                    title={t(locale, "targetUsers")}
+                    content={project.targetUsers}
+                    icon={<Users size={20} />}
+                    locale={locale}
+                  />
 
-                <ExpandableSection
-                  title={t(locale, "constraints")}
-                  content={project.constraints}
-                  icon={<ShieldAlert size={20} />}
-                  locale={locale}
-                />
-              </div>
-            </Panel>
-          )}
+                  <ExpandableSection
+                    title={t(locale, "availableResources")}
+                    content={project.availableResources}
+                    icon={<Wrench size={20} />}
+                    locale={locale}
+                  />
+
+                  <ExpandableSection
+                    title={t(locale, "constraints")}
+                    content={project.constraints}
+                    icon={<ShieldAlert size={20} />}
+                    locale={locale}
+                  />
+                </div>
+              </Panel>
+            )}
 
           {/* Scope */}
           <Panel className="shadow shadow-lg shadow-primary/20 border border-primary/40 bg-primary/10">
@@ -727,6 +747,10 @@ export async function ProjectDetails({
 
               <MetadataRow label={t(locale, "projectSupervisor")}>
                 {project.projectSupervisor?.name.trim() || t(locale, "notSpecified")}
+              </MetadataRow>
+
+              <MetadataRow label={t(locale, "presentedStudent")}>
+                {project.studentsPresented?.trim() || t(locale, "notSpecified")}
               </MetadataRow>
 
               <MetadataRow label={t(locale, "created")}>

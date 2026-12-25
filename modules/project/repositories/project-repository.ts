@@ -154,7 +154,7 @@ export const projectRepository = {
     });
   },
 
-  async create(input: CreateProjectPayload & ProjectWriteData) {
+  async create(input: CreateProjectPayload) {
     const related = nestedData(input);
     return prisma.project.create({
       data: {
@@ -208,13 +208,21 @@ export const projectRepository = {
       where: { id },
     })
   },
-
-  async update(id: string, input: UpdateProjectData & ProjectWriteData) {
+  async update(id: string, input: UpdateProjectData) {
     const technologies = [...new Set((input.technologies ?? []).map((value) => value.trim()).filter(Boolean))];
+    const inScopeFeatUpdate = input.inScopeFeatures !== undefined;
+    const outScopeFeatUpdate = input.outOfScopeFeatures !== undefined;
+
+    const scopesToDelete: ProjectFeatureScope[] = [
+      ...(inScopeFeatUpdate ? ["IN_SCOPE" as ProjectFeatureScope] : []),
+      ...(outScopeFeatUpdate ? ["OUT_OF_SCOPE" as ProjectFeatureScope] : []),
+    ];
+
     const features = [
       ...(input.inScopeFeatures ?? []).map((content) => ({ content, scope: "IN_SCOPE" as ProjectFeatureScope })),
       ...(input.outOfScopeFeatures ?? []).map((content) => ({ content, scope: "OUT_OF_SCOPE" as ProjectFeatureScope })),
     ];
+
     return prisma.$transaction(async (tx) => {
       await tx.project.update({
         where: { id }, data: {
@@ -226,13 +234,29 @@ export const projectRepository = {
           objectives: input.objectives,
           projectSupervisorId: input.projectSupervisorId,
           projectType: input.projectType,
+          availableResources: input.availableResources,
+          constraints: input.constraints,
+          studentsPresented: input.studentdsPresented,
+          language: input.language,
+          targetUsers: input.targetUsers,
+          yearPresentation: input.yearPresentation,
         }
       });
-      await tx.projectFeature.deleteMany({ where: { projectId: id } });
-      await tx.projectTechnology.deleteMany({ where: { projectId: id } });
-      if (features.length) await tx.projectFeature.createMany({ data: features.map((feature, sortOrder) => ({ ...feature, projectId: id, sortOrder })) });
-      if (technologies.length) await tx.projectTechnology.createMany({ data: technologies.map((name, sortOrder) => ({ projectId: id, name, sortOrder })) });
 
+      if (scopesToDelete.length) {
+        await tx.projectFeature.deleteMany({
+          where: {
+            projectId: id,
+            scope: { in: scopesToDelete },
+          },
+        });
+      }
+
+      if (features.length) await tx.projectFeature.createMany({ data: features.map((feature, sortOrder) => ({ ...feature, projectId: id, sortOrder })) });
+      if (technologies.length) {
+        await tx.projectTechnology.deleteMany({ where: { projectId: id } });
+        await tx.projectTechnology.createMany({ data: technologies.map((name, sortOrder) => ({ projectId: id, name, sortOrder })) });
+      }
       if (input.images?.length) {
         const currentCount = await tx.projectImage.count({ where: { projectId: id } });
         await tx.projectImage.createMany({
@@ -249,7 +273,6 @@ export const projectRepository = {
       return tx.project.findUniqueOrThrow({ where: { id }, include: projectWithBrief });
     });
   },
-
   async updateImages(id: string, images: { data: Uint8Array; mimeType: string; fileName?: string; fileSizeBytes: number }[]) {
     return prisma.$transaction(async (tx) => {
       const currentCount = await tx.projectImage.count({ where: { projectId: id } });

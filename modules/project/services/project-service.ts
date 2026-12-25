@@ -236,13 +236,7 @@ async function readLocalizedProjectLists(
   }
 }
 
-async function readLocalizedFullProject(
-  projectId: string,
-  language: TranslationLanguage,
-): Promise<{
-  list: ProjectListItem | null;
-  details: ProjectRestDetails | null;
-}> {
+async function readLocalizedFullProject( projectId: string, language: TranslationLanguage, ): Promise<{ list: ProjectListItem | null; details: ProjectRestDetails | null; }> {
   try {
     const result = await projectCacheService.getCachedFullProjectLocalized(
       projectId,
@@ -778,11 +772,7 @@ export const projectService = {
   // Get Project
   // ==========================================
 
-  async getProjectById(
-    actor: ServerUser,
-    projectId: string,
-    targetLanguage: Language = "en",
-  ): Promise<{ data: ProjectData } | ServiceError> {
+  async getProjectById( actor: ServerUser, projectId: string, targetLanguage: Language = "en", ): Promise<{ data: ProjectData } | ServiceError> {
     try {
       if (actor.role !== "STUDENT" && actor.role !== "SUPERVISOR") {
         return toServiceError(new AppError("FORBIDDEN"));
@@ -792,6 +782,7 @@ export const projectService = {
       if (!targetLocale) {
         return { error: "The requested project language is not supported." };
       }
+      // console.log("targetLocale", targetLocale);
 
       // Try the complete localized cache before touching PostgreSQL.
       const cached = await readLocalizedFullProject(projectId, targetLocale);
@@ -800,14 +791,22 @@ export const projectService = {
           data: toProjectDataFromCache(cached.list, cached.details, targetLanguage),
         };
       }
+      // console.log("",)
+      // console.log("cahced ", cached)
+      // console.log("",)
+
 
       // At least one required resource is missing. Load the source project once,
       // then build only the missing localized resource(s).
       const record = await projectRepository.findById(projectId);
       if (!record) return toServiceError(new AppError("NOT_FOUND"));
+      // console.log("record  ", record)
 
       const sourceProject = toProjectDto(record);
+      // console.log("sourceProject  ", sourceProject);
       const sourceLanguage = toTranslationLanguage(sourceProject.language);
+      // console.log("sourceLanguage  ", sourceLanguage)
+
       if (!sourceLanguage) {
         // Unsupported source language: return the database DTO unchanged.
         return { data: sourceProject };
@@ -845,12 +844,7 @@ export const projectService = {
         return { data: sourceProject };
       }
 
-      if (
-        !localizedList ||
-        !localizedDetails ||
-        localizedList.language !== targetLocale ||
-        localizedDetails.language !== targetLocale
-      ) {
+      if ( !localizedList || !localizedDetails || localizedList.language !== targetLocale || localizedDetails.language !== targetLocale ) {
         // Defensive fallback: incomplete translation is treated like a failed
         // translation, not as a failed project read.
         logTranslationWarning(
@@ -913,7 +907,7 @@ export const projectService = {
     try {
       authorize(actor, "PROJECT_MANAGE");
       const input = parseWriteData(payload, images);
-      const createdRecord: unknown = await projectRepository.create(input);
+      const createdRecord = await projectRepository.create(input);
       const createdProjectId = extractProjectId(createdRecord);
       if (createdProjectId) {
         await refreshProjectCacheAfterUpdate(createdProjectId);
