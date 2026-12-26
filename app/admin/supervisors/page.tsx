@@ -39,7 +39,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { t, type Locale } from "@/shared/i18n/dictionary";
-import { APPLICATION_LANGUAGE_COOKIE, DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
+import { DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
 import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
 
 const PAGE_SIZE = 10;

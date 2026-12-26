@@ -77,15 +77,6 @@ export default function StudentsPage() {
       }
     };
   useEffect(() => {
-    // const languageCookie = document.cookie
-    //   .split("; ")
-    //   .find((cookie) => cookie.startsWith("qc_locale"));
-
-    // const savedLocale = languageCookie?.split("=")[1];
-
-    // if (savedLocale === "ar" || savedLocale === "en") {
-    //   setLocale(savedLocale);
-    // }
     getLocaleLang()
   }, []);
 

@@ -27,7 +27,7 @@ import { updateProfileAction } from "@/Interfaces/actions/auth.actions";
 import type { UserDto } from "@/modules/user/mappers/user-mapper";
 import type { UpdateProfilePayload } from "@/shared/validation/user";
 import { t, type Locale } from "@/shared/i18n/dictionary";
-import { APPLICATION_LANGUAGE_COOKIE, DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
+import { DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
 import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
 
 export default function ProfilePage() {
