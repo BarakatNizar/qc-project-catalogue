@@ -39,11 +39,12 @@ import {
 } from "@/Interfaces/getters/user.getters";
 
 import { t, type Locale } from "@/shared/i18n/dictionary";
+import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
 
 const PAGE_SIZE = 10;
 
 export default function StudentsPage() {
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useState<Locale>("ar");
 
   const [initialLoading, setInitialLoading] = useState(true);
   const [initialError, setInitialError] = useState<string | null>(null);
@@ -65,16 +66,17 @@ export default function StudentsPage() {
   const hasLoadedRef = useRef(false);
 
   // Read the selected application language from the existing cookie.
+   const getLocaleLang=async ()=>{
+      try {
+        const resLocale = await getCurrentApplicationLanguage();
+        if(resLocale)
+          setLocale(resLocale as Locale);
+      } catch (error) {
+        console.error(error);
+      }
+    };
   useEffect(() => {
-    const languageCookie = document.cookie
-      .split("; ")
-      .find((cookie) => cookie.startsWith("qc_locale"));
-
-    const savedLocale = languageCookie?.split("=")[1];
-
-    if (savedLocale === "ar" || savedLocale === "en") {
-      setLocale(savedLocale);
-    }
+    getLocaleLang();
   }, []);
 
   // Debounce search input to avoid a server request on every keystroke.

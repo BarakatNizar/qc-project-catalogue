@@ -102,7 +102,7 @@ export async function SiteHeader({ locale, theme }: { locale: Locale; theme?: "q
 
   return (
     <header className="sticky top-0 z-40 border-b border-primary/20 bg-card/80 shadow-sm backdrop-blur-xl">
-      <div className="page-shell flex min-h-[92px] items-center justify-between gap-3 px-4 md:min-h-[106px] md:gap-5 md:px-6 lg:px-8 xl:px-12">
+      <div className="page-shell flex min-h-[80px] items-center justify-between gap-3 px-4 md:min-h-[106px] md:gap-5 md:px-6 lg:px-8 xl:px-12">
         {/* Brand */}
         <Link
           href={homeHref}
@@ -217,7 +217,7 @@ export async function SiteHeader({ locale, theme }: { locale: Locale; theme?: "q
       {/* Compact, horizontally scrollable navigation for smaller screens */}
       <div className="border-t border-border/60 bg-card/40 2xl:hidden">
         <nav
-          className="page-shell flex min-h-11 items-center gap-2 overflow-x-auto px-4 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:px-6 lg:px-8 xl:px-12"
+          className="page-shell flex min-h-10 items-center gap-2 overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:px-6 lg:px-8 xl:px-12"
           aria-label="Mobile navigation"
         >
           {mobileLinks.map((link) => (
