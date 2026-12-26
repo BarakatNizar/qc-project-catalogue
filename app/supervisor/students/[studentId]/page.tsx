@@ -36,7 +36,8 @@ import {
 import { ResetStudentPasswordPayload } from "@/shared/validation/user";
 import { t, type Locale } from "@/shared/i18n/dictionary";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { APPLICATION_LANGUAGE_COOKIE, DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
+import {DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
+import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
 
 type StudentDetailsPageProps = {
   params: Promise<{ studentId: string }>;
@@ -126,13 +127,19 @@ export default function StudentDetailsPage({
   const [isDeleting, setIsDeleting] = useState(false);
   const [password, setPassword] = useState("");
 
-  useEffect(() => {
-    const languageCookie = document.cookie
-      .split("; ")
-      .find((cookie) => cookie.startsWith(APPLICATION_LANGUAGE_COOKIE))
-      ?.split("=")[1];
 
-    setLocale(languageCookie === "ar" ? "ar" : "en");
+  const getLocaleLang = async () => {
+    try {
+      const resLocale = await getCurrentApplicationLanguage();
+      if (resLocale)
+        setLocale(resLocale as Locale);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  
+  useEffect(() => {
+    getLocaleLang()
   }, []);
 
   useEffect(() => {
@@ -475,26 +482,26 @@ export default function StudentDetailsPage({
                     {t(locale, "studentPasswordResetServerNote")}
                   </p>
                   <ConfirmDialog
-                  onCertain={()=>handlePasswordReset()}
-                  style="warn"
-                  title={t(locale, "confirmStudentPasswordReset")}
-                  triggerChildren={<div 
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-lg py-1 font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-60 sm:w-auto"
-                  >{isResetting ? (
-                    <>
-                      <Loader2
-                        size={16}
-                        className="animate-spin"
-                        aria-hidden="true"
-                      />
-                      {t(locale, "studentPasswordResetting")}
-                    </>
-                  ) : (
-                    <>
-                      <KeyRound size={16} aria-hidden="true" />
-                      {t(locale, "studentResetPasswordButton")}
-                    </>
-                  )}</div>}
+                    onCertain={() => handlePasswordReset()}
+                    style="warn"
+                    title={t(locale, "confirmStudentPasswordReset")}
+                    triggerChildren={<div
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-lg py-1 font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-60 sm:w-auto"
+                    >{isResetting ? (
+                      <>
+                        <Loader2
+                          size={16}
+                          className="animate-spin"
+                          aria-hidden="true"
+                        />
+                        {t(locale, "studentPasswordResetting")}
+                      </>
+                    ) : (
+                      <>
+                        <KeyRound size={16} aria-hidden="true" />
+                        {t(locale, "studentResetPasswordButton")}
+                      </>
+                    )}</div>}
                   />
                 </div>
               </form>

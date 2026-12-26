@@ -50,7 +50,6 @@ export function PreferencesControls() {
     const next = locale === "ar" ? "en" : "ar";
 
     setLocale(next);
-    document.cookie = `qc_locale=${next}; path=/; max-age=31536000; samesite=lax`;
     document.cookie = `app-language=${next}; path=/; max-age=31536000; samesite=lax`;
 
     await setApplicationLanguageAction(next as TranslationLanguage);

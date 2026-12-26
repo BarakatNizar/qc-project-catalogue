@@ -39,8 +39,8 @@ import {
 } from "@/Interfaces/getters/user.getters";
 
 import { t, type Locale } from "@/shared/i18n/dictionary";
-// import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
-import { APPLICATION_LANGUAGE_COOKIE, DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
+import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
+import { DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
 
 const PAGE_SIZE = 10;
 
@@ -67,26 +67,27 @@ export default function StudentsPage() {
   const hasLoadedRef = useRef(false);
 
   // Read the selected application language from the existing cookie.
-  //  const getLocaleLang=async ()=>{
-  //     try {
-  //       const resLocale = await getCurrentApplicationLanguage();
-  //       if(resLocale)
-  //         setLocale(resLocale as Locale);
-  //     } catch (error) {
-  //       console.error(error);
-  //     }
-  //   };
+   const getLocaleLang=async ()=>{
+      try {
+        const resLocale = await getCurrentApplicationLanguage();
+        if(resLocale)
+          setLocale(resLocale as Locale);
+      } catch (error) {
+        console.error(error);
+      }
+    };
   useEffect(() => {
-    try {
-      const resLocale = document.cookie
-        .split("; ")
-        .find((cookie) => cookie.startsWith(APPLICATION_LANGUAGE_COOKIE))
-        ?.split("=")[1];
-      if (resLocale)
-        setLocale(resLocale as Locale);
-    } catch (error) {
-      console.error(error);
-    }  }, []);
+    // const languageCookie = document.cookie
+    //   .split("; ")
+    //   .find((cookie) => cookie.startsWith("qc_locale"));
+
+    // const savedLocale = languageCookie?.split("=")[1];
+
+    // if (savedLocale === "ar" || savedLocale === "en") {
+    //   setLocale(savedLocale);
+    // }
+    getLocaleLang()
+  }, []);
 
   // Debounce search input to avoid a server request on every keystroke.
   useEffect(() => {

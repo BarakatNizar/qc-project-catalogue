@@ -80,14 +80,6 @@ function formatCreatedDate(value: string | Date, locale: Locale): string {
 export default function SupervisorsPage() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_TRANSLATION_LANGUAGE);
 
-  // Read the application language from the qc_locale cookie.
-  useEffect(() => {
-    const languageCookie = document.cookie
-      .split("; ")
-      .find((cookie) => cookie.startsWith(APPLICATION_LANGUAGE_COOKIE))
-      ?.split("=")[1];
-    setLocale(languageCookie === "ar" ? "ar" : "en");
-  }, []);
 
   const [initialLoading, setInitialLoading] = useState(true);
   const [initialError, setInitialError] = useState<string | null>(null);
@@ -170,6 +162,18 @@ export default function SupervisorsPage() {
     [locale],
   );
 
+  const getLocaleLang = async () => {
+    try {
+      const resLocale = await getCurrentApplicationLanguage();
+      if (resLocale)
+        setLocale(resLocale as Locale);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  useEffect(() => {
+    getLocaleLang()
+  }, []);
   // Load the initial directory and fetch whenever the settled query or page changes.
   useEffect(() => {
     const isInitial = !hasStartedInitialLoadRef.current;

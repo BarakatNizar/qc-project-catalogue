@@ -28,6 +28,7 @@ import type { UserDto } from "@/modules/user/mappers/user-mapper";
 import type { UpdateProfilePayload } from "@/shared/validation/user";
 import { t, type Locale } from "@/shared/i18n/dictionary";
 import { APPLICATION_LANGUAGE_COOKIE, DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
+import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
 
 export default function ProfilePage() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_TRANSLATION_LANGUAGE);
@@ -36,23 +37,18 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<UserDto | null>(null);
   const [saving, setSaving] = useState(false);
 
+
   const getLocaleLang = async () => {
     try {
-      if (!loading) setLoading(true)
-      const resLocale = document.cookie
-        .split("; ")
-        .find((cookie) => cookie.startsWith(APPLICATION_LANGUAGE_COOKIE))
-        ?.split("=")[1];
+      const resLocale = await getCurrentApplicationLanguage();
       if (resLocale)
         setLocale(resLocale as Locale);
-      setLoading(false);
     } catch (error) {
       console.error(error);
     }
   };
-
   useEffect(() => {
-    getLocaleLang();
+    getLocaleLang()
   }, []);
 
   useEffect(() => {

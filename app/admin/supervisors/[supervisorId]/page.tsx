@@ -40,7 +40,8 @@ import {
 } from "@/Interfaces/actions/users.actions";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { t, type Locale } from "@/shared/i18n/dictionary";
-import { APPLICATION_LANGUAGE_COOKIE, DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
+import { DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
+import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
 
 type SupervisorAccountPageProps = {
   params: Promise<{ supervisorId: string }>;
@@ -54,16 +55,6 @@ export default function SupervisorAccountPage({
 
   const [locale, setLocale] = useState<Locale>(DEFAULT_TRANSLATION_LANGUAGE);
 
-  // Read the application language from the app-language cookie.
-  useEffect(() => {
-    const languageCookie = document.cookie
-      .split("; ")
-      .find((cookie) => cookie.startsWith(APPLICATION_LANGUAGE_COOKIE));
-
-    const cookieValue = languageCookie?.split("=")[1];
-
-    setLocale(cookieValue === "ar" ? "ar" : "en");
-  }, []);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +65,18 @@ export default function SupervisorAccountPage({
   const [isResetting, setIsResetting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const getLocaleLang = async () => {
+    try {
+      const resLocale = await getCurrentApplicationLanguage();
+      if (resLocale)
+        setLocale(resLocale as Locale);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  useEffect(() => {
+    getLocaleLang()
+  }, []);
   useEffect(() => {
     let cancelled = false;
 
