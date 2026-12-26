@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   Eye,
@@ -29,6 +29,20 @@ export function LoginForm({ locale }: Props) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
+  const [devMode, setDevMode] = useState(false);
+
+  useEffect(()=>{
+    try {
+      const devLocal = localStorage.getItem("devMode");
+      if(devLocal){
+        if(typeof JSON.parse(devLocal)=='boolean'){
+          setDevMode(Boolean(devLocal));
+        }
+      }
+    } catch (error) {
+      
+    }
+  },[])
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -83,7 +97,7 @@ export function LoginForm({ locale }: Props) {
       aria-busy={pending}
       className="space-y-5"
     >
-      <Card>
+      {devMode&& <Card>
         <CardHeader>
           <CardTitle>{t(locale, "loginQuickFillTitle")}</CardTitle>
         </CardHeader>
@@ -121,8 +135,9 @@ export function LoginForm({ locale }: Props) {
           >
             {t(locale, "loginStudentDemo")}
           </button>
+
         </CardContent>
-      </Card>
+      </Card>}
 
       {/* Login ID */}
       <div className="space-y-2">

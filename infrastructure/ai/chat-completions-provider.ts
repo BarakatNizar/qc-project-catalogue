@@ -115,11 +115,12 @@ export class ChatCompletionsProvider implements AiProvider {
     const startedAt = Date.now();
     const baseUrl = this.config.baseUrl.replace(/\/+$/, "");
     let providerRequestId: string | undefined;
-
+    console.log("baseUrl:", baseUrl)
+    console.log("CONFIG:", this.config)
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (this.config.apiKey) headers.Authorization = `Bearer ${this.config.apiKey}`;
       if (this.config.provider === "OPENROUTER") {
+        if (this.config.apiKey) headers.Authorization = `Bearer ${this.config.apiKey}`;
         // headers["HTTP-Referer"] = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
         headers["X-Title"] = "Qalamoon Compass";
       }
@@ -213,7 +214,7 @@ export class ChatCompletionsProvider implements AiProvider {
     const result = await this.requestJson({
       operation: "suggestions",
       context,
-      maxTokens: 18000,
+      maxTokens: 20000,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: JSON.stringify(input) },
