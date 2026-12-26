@@ -39,7 +39,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { t, type Locale } from "@/shared/i18n/dictionary";
-import { APPLICATION_LANGUAGE_COOKIE } from "@/modules/translation/constants/language.constants";
+import { APPLICATION_LANGUAGE_COOKIE, DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
 import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
 
 const PAGE_SIZE = 10;
@@ -78,15 +78,15 @@ function formatCreatedDate(value: string | Date, locale: Locale): string {
 }
 
 export default function SupervisorsPage() {
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useState<Locale>(DEFAULT_TRANSLATION_LANGUAGE);
 
   // Read the application language from the qc_locale cookie.
   useEffect(() => {
-    (async ()=>{
-      const locale = await getCurrentApplicationLanguage();
-      setLocale(locale);
-    })();
-
+    const languageCookie = document.cookie
+      .split("; ")
+      .find((cookie) => cookie.startsWith(APPLICATION_LANGUAGE_COOKIE))
+      ?.split("=")[1];
+    setLocale(languageCookie === "ar" ? "ar" : "en");
   }, []);
 
   const [initialLoading, setInitialLoading] = useState(true);
@@ -696,7 +696,7 @@ export default function SupervisorsPage() {
                   </p>
                   <input
                     id="supervisor-login-id"
-                  dir="ltr"
+                    dir="ltr"
                     name="loginId"
                     type="text"
                     required
@@ -750,7 +750,7 @@ export default function SupervisorsPage() {
                     {t(locale, "emailAddressHelperText")}
                   </p>
                   <input
-                  dir="ltr"
+                    dir="ltr"
                     id="supervisor-email"
                     name="email"
                     type="email"

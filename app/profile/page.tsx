@@ -27,20 +27,23 @@ import { updateProfileAction } from "@/Interfaces/actions/auth.actions";
 import type { UserDto } from "@/modules/user/mappers/user-mapper";
 import type { UpdateProfilePayload } from "@/shared/validation/user";
 import { t, type Locale } from "@/shared/i18n/dictionary";
-import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
+import { APPLICATION_LANGUAGE_COOKIE, DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
 
 export default function ProfilePage() {
-  const [locale, setLocale] = useState<Locale>("ar");
+  const [locale, setLocale] = useState<Locale>(DEFAULT_TRANSLATION_LANGUAGE);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [profile, setProfile] = useState<UserDto | null>(null);
   const [saving, setSaving] = useState(false);
-  
-  const getLocaleLang=async ()=>{
+
+  const getLocaleLang = async () => {
     try {
-      if(!loading) setLoading(true)
-      const resLocale = await getCurrentApplicationLanguage();
-      if(resLocale)
+      if (!loading) setLoading(true)
+      const resLocale = document.cookie
+        .split("; ")
+        .find((cookie) => cookie.startsWith(APPLICATION_LANGUAGE_COOKIE))
+        ?.split("=")[1];
+      if (resLocale)
         setLocale(resLocale as Locale);
       setLoading(false);
     } catch (error) {
@@ -158,8 +161,8 @@ export default function ProfilePage() {
     profile?.role === "ADMIN"
       ? t(locale, "roleAdmin")
       : profile?.role === "SUPERVISOR"
-        ? t(locale, "roleSupervisor"): t(locale, "roleStudent")
-          
+        ? t(locale, "roleSupervisor") : t(locale, "roleStudent")
+
 
   if (loading) {
     return (

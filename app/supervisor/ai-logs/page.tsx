@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import {
   Activity,
   AlertCircle,
-  ArrowDownRight,
   ArrowLeft,
   ArrowRight,
   CalendarDays,

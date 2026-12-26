@@ -193,7 +193,7 @@ async function encodeImage(file: File): Promise<EncodedImagePayload> {
   };
 }
 
-export function ProjectForm({ project, locale = "en" }: Props) {
+export function ProjectForm({ project, locale = "ar" }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 

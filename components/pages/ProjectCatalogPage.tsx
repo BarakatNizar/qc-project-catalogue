@@ -21,7 +21,7 @@ import { ProjectCard } from "@/components/ui/project-card";
 import { Button } from "@/components/ui/button";
 import ErrorState from "@/components/ErrorState";
 import { notify } from "@/components/notificationToaster";
-import ProjectSupervisorListSection, { ProjectSupervisorListSectionProps } from "../ProjectSupervisorListSection";
+import ProjectSupervisorListSection from "../ProjectSupervisorListSection";
 import type { ProjectListItem, ProjectSupervisor } from "@/modules/project/types";
 import type { PaginationMeta } from "@/shared/utils/pagincation-utils";
 import type { ProjectSearchPayload } from "@/shared/validation/project";

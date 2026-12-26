@@ -36,6 +36,7 @@ import {
 import { ResetStudentPasswordPayload } from "@/shared/validation/user";
 import { t, type Locale } from "@/shared/i18n/dictionary";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { APPLICATION_LANGUAGE_COOKIE, DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
 
 type StudentDetailsPageProps = {
   params: Promise<{ studentId: string }>;
@@ -117,7 +118,7 @@ export default function StudentDetailsPage({
   const { studentId } = use(params);
   const router = useRouter();
 
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useState<Locale>(DEFAULT_TRANSLATION_LANGUAGE);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [student, setStudent] = useState<UserDto | null>(null);
@@ -128,7 +129,7 @@ export default function StudentDetailsPage({
   useEffect(() => {
     const languageCookie = document.cookie
       .split("; ")
-      .find((cookie) => cookie.startsWith("qc_locale"))
+      .find((cookie) => cookie.startsWith(APPLICATION_LANGUAGE_COOKIE))
       ?.split("=")[1];
 
     setLocale(languageCookie === "ar" ? "ar" : "en");

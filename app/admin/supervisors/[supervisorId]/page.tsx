@@ -40,6 +40,7 @@ import {
 } from "@/Interfaces/actions/users.actions";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { t, type Locale } from "@/shared/i18n/dictionary";
+import { APPLICATION_LANGUAGE_COOKIE, DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
 
 type SupervisorAccountPageProps = {
   params: Promise<{ supervisorId: string }>;
@@ -51,13 +52,13 @@ export default function SupervisorAccountPage({
   const { supervisorId } = use(params);
   const router = useRouter();
 
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useState<Locale>(DEFAULT_TRANSLATION_LANGUAGE);
 
   // Read the application language from the app-language cookie.
   useEffect(() => {
     const languageCookie = document.cookie
       .split("; ")
-      .find((cookie) => cookie.startsWith("qc_locale"));
+      .find((cookie) => cookie.startsWith(APPLICATION_LANGUAGE_COOKIE));
 
     const cookieValue = languageCookie?.split("=")[1];
 
