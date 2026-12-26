@@ -51,7 +51,7 @@ export default async function HomePage() {
   const getResult = await getServerUserFromAccess();
   const user = !("error" in getResult) ? getResult : undefined;
   const locale = await getCurrentApplicationLanguage();
-  const catalogueHref = user ? roleHome(user.role) : "/projects";
+  const catalogueHref = user ? roleHome(user.role) : "/login";
   
   return (
     <main className="relative isolate min-h-screen overflow-x-clip bg-background">

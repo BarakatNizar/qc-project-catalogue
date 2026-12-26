@@ -12,15 +12,15 @@ export function PreferencesControls() {
   const [theme, setTheme] = useState("qc-light");
   const [locale, setLocale] = useState("en");
   const [isPending, startTransition] = useTransition();
-  const [translatable, setTranslatable ]= useState(false);
+  const [translatable, setTranslatable] = useState(false);
 
   async function checkTranslation() {
     try {
       const result = await getTranslationState();
-      if("error" in result){
+      if ("error" in result) {
         notify.error("Error", result.error as string);
-      }else{
-        if (!result.enabled){
+      } else {
+        if (!result.enabled) {
           await setApplicationLanguageAction(DEFAULT_TRANSLATION_LANGUAGE);
         }
         setTranslatable(result.enabled);
@@ -82,27 +82,27 @@ export function PreferencesControls() {
         )}
       </button>
 
-      <span
-        aria-hidden="true"
-        className="h-5 w-px bg-border"
-      />
+      {translatable === true && <>
+        <span
+          aria-hidden="true"
+          className="h-5 w-px bg-border"
+        />
 
-      <button
-        type="button"
-        className="btn btn-ghost btn-sm min-h-8 gap-1.5 rounded-full px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
-        onClick={toggleLocale}
-        disabled={isPending || !translatable}
-        aria-label={locale === "ar" ? "Switch to English" : "Switch to Arabic"}
-        title={locale === "ar" ? "Switch to English" : "Switch to Arabic"}
-      >
-        {translatable===true&&<>
-        <Languages size={15} className="shrink-0 text-primary" aria-hidden="true" />
-        <span className="max-[380px]:hidden">
-          {locale === "ar" ? "English" : "العربية"}
-        </span>
-        </>
-        }
-      </button>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm min-h-8 gap-1.5 rounded-full px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
+          onClick={toggleLocale}
+          disabled={isPending || !translatable}
+          aria-label={locale === "ar" ? "Switch to English" : "Switch to Arabic"}
+          title={locale === "ar" ? "Switch to English" : "Switch to Arabic"}
+        >
+          <Languages size={15} className="shrink-0 text-primary" aria-hidden="true" />
+          <span className="max-[380px]:hidden">
+            {locale === "ar" ? "English" : "العربية"}
+          </span>
+        </button>
+      </>
+      }
     </div>
   );
 }
