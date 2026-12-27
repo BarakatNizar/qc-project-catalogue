@@ -105,7 +105,7 @@ export async function SiteHeader({ locale, theme }: { locale: Locale; theme?: "q
       <div className="page-shell flex min-h-[80px] items-center justify-between gap-3 px-4 md:min-h-[106px] md:gap-5 md:px-6 lg:px-8 xl:px-12">
         {/* Brand */}
         <Link
-          href={homeHref}
+          href={"/presentation"}
           className="group flex min-w-0 shrink items-center gap-2.5 rounded-xl outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:gap-3"
           aria-label="Qalamoon Compass home"
         >
