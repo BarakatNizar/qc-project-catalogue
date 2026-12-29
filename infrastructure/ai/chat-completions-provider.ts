@@ -115,8 +115,6 @@ export class ChatCompletionsProvider implements AiProvider {
     const startedAt = Date.now();
     const baseUrl = this.config.baseUrl.replace(/\/+$/, "");
     let providerRequestId: string | undefined;
-    console.log("baseUrl:", baseUrl)
-    console.log("CONFIG:", this.config)
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (this.config.provider === "OPENROUTER") {

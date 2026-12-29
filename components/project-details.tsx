@@ -297,7 +297,6 @@ export async function ProjectDetails({
     project.projectType === "GRADUATION"
       ? t(locale, "graduationProject")
       : t(locale, "preGraduationProject");
-  console.log("PROJECT DATA: ", project);
 
   return (
     <main className="w-full min-w-0 space-y-5 px-3 pb-10 pt-3 sm:space-y-6 sm:px-5 lg:px-8 xl:px-10 2xl:px-12">

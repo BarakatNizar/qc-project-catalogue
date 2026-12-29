@@ -641,13 +641,6 @@ export const aiService = {
         });
 
         return {
-          // data: {
-          //   responseId: persisted.responseId,
-          //   suggestions: persisted.suggestions,
-          //   provider: result.provider,
-          //   providerName: result.providerName,
-          //   model: result.model,
-          // },
           data: persisted.suggestions
         };
       } catch (error) {
