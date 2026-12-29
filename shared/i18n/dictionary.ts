@@ -1738,8 +1738,9 @@ failedToLoadSupervisorsTitle: "Failed to load supervisors",
 
         // Admin AI Provider Manager Component
         aiServiceHeading: "خدمة الذكاء الاصطناعي",
-        aiServiceEnabledDetails: "ميزات الذكاء الاصطناعي متاحة للمستخدمين المصرح لهم، مع مراعاة توفر المزود وتسلسل التنفيذ المُكوَّن.",
-        aiServiceDisabledDetails: "ميزات الذكاء الاصطناعي معطلة كليّاً. لن يؤدي تمكين المزودين الأفراد إلى إتاحة ميزات الذكاء الاصطناعي حتى يتم تمكين هذه الخدمة.",
+        aiServiceEnabledDetails: `ميزات الذكاء الاصطناعي متاحة لمستخدمو المنصة، مع مراعاة توفر المزود وتسلسل التنفيذ المُكوَّن.
+تقدم هذه الخدمة ميزة استخراج ملخص مشروع من ملف الى تعبئة تلقائية و ميزة اقتراحات لمخلصات المشاريع.`,
+        aiServiceDisabledDetails: "ميزات الذكاء الاصطناعي معطلة كليّاً. ميزات الذكاء الاصطناعي غير متاحة.",
         executionSequenceAttemptNote: "يتم محاولة المزودين المفعلين بالترتيب المُكوَّن عندما يخفق المزود السابق.",
         disableAiServiceButton: "تعطيل خدمة الذكاء الاصطناعي",
         enableAiServiceButton: "تفعيل خدمة الذكاء الاصطناعي",
