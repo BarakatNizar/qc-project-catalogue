@@ -176,11 +176,7 @@ export default function StudentsPage() {
 
     setCurrentPage(page);
   };
-  const handleCreateStudent = async (
-    event: FormEvent<HTMLFormElement>,
-  ) => {
-    event.preventDefault();
-
+  const handleCreateStudent = async () => {
     if (isCreating) return;
 
     const emailValue = studentEmail.trim();
@@ -695,7 +691,7 @@ export default function StudentsPage() {
               </li>
             </ol>
           </div>
-          <form onSubmit={handleCreateStudent} className="space-y-5">
+          <section className="space-y-5">
             <FormField
               label={t(locale, "studentFullNameLabel")}
               name="name"
@@ -757,7 +753,7 @@ export default function StudentsPage() {
             </div>
 
             <Button
-              type="submit"
+              onClick={()=>{handleCreateStudent();}}
               disabled={isCreating}
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl font-semibold shadow-sm"
             >
@@ -778,7 +774,7 @@ export default function StudentsPage() {
                 </>
               )}
             </Button>
-          </form>
+          </section>
         </section>
       </div>
     </div>
