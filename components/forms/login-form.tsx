@@ -45,8 +45,8 @@ export function LoginForm({ locale }: Props) {
     };
     return registerDemoShortcut(
       [
-        { setter: setLoginId, valueToSet: '202620271', timing: 90 },
-        { setter: setPassword, valueToSet: '123456789', timing: 50 },
+        { setter: setLoginId, valueToSet: '202210310', timing: 90 },
+        { setter: setPassword, valueToSet: '202210310', timing: 90 },
       ],
       600 // nextTiming: wait 600ms after finishing one field before starting the next
     );
