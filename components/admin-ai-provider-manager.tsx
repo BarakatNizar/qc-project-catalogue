@@ -33,6 +33,7 @@ import {
 import { Dialog, DialogContent } from "./ui/dialog";
 import { t, type Locale } from "@/shared/i18n/dictionary";
 import { notify } from "./notificationToaster";
+import { registerDemoShortcut } from "@/demo/demoInsertSequence";
 
 type ProviderType = "OPENROUTER" | "LOCAL";
 
@@ -127,6 +128,20 @@ export function AdminAiProviderManager({
   useEffect(() => {
     setAiEnabled(initialAiEnabled);
   }, [initialAiEnabled]);
+
+  useEffect(()=>{
+      return registerDemoShortcut(
+          [
+            { setter: (value)=>setDraft({...EMPTY_DRAFT,provider:"OPENROUTER", }), valueToSet: "OPENROUTER", timing: 0 },
+            { setter: (value)=>setDraft((prev)=>({...prev!, name:value})), valueToSet: "my QC AI service", timing: 70 },
+            { setter: (value)=>setDraft((prev)=>({...prev!, baseUrl:value})), valueToSet: "https://openrouter.ai/api/v1/chat/completions", timing: 60 },
+            { setter: (value)=>setDraft((prev)=>({...prev!, model:value})), valueToSet: "nvidia/nemotron-3.5-super-vl:free", timing: 80 },
+            { setter: (value)=>setDraft((prev)=>({...prev!, timeoutMs:Number(value)})), valueToSet: "300000", timing: 40 },
+            { setter: (value)=>setDraft((prev)=>({...prev!, apiKey:value})), valueToSet: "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", timing: 30 },
+          ],
+          850 // nextTiming: wait 600ms after finishing one field before starting the next
+        );
+  },[])
 
   const canCreate = providers.length < 4;
 
@@ -816,6 +831,7 @@ export function AdminAiProviderManager({
                               updateDraft("name", event.target.value)
                             }
                             placeholder="Local Qwen"
+                            tabIndex={10}
                           />
 
                           <FieldHint>
@@ -832,6 +848,7 @@ export function AdminAiProviderManager({
                             className="select select-bordered border text-[15px] mt-1 w-full"
                             value={draft.provider}
                             disabled={Boolean(draft.id)}
+                            tabIndex={9}
                             onChange={(event) => {
                               const provider = event.target.value as ProviderType;
                               updateDraft("provider", provider);
@@ -914,6 +931,8 @@ export function AdminAiProviderManager({
                             required
                             maxLength={500}
                             value={draft.baseUrl}
+                            tabIndex={11}
+
                             onChange={(event) =>
                               updateDraft("baseUrl", event.target.value)
                             }
@@ -939,6 +958,7 @@ export function AdminAiProviderManager({
                             className="input input-bordered border text-[15px] mt-1 w-full"
                             required
                             maxLength={180}
+                            tabIndex={12}
                             value={draft.model}
                             onChange={(event) =>
                               updateDraft("model", event.target.value)
@@ -964,6 +984,7 @@ export function AdminAiProviderManager({
                             max={1800000}
                             step={5000}
                             required
+                            tabIndex={13}
                             value={draft.timeoutMs}
                             onChange={(event) =>
                               updateDraft(
@@ -996,9 +1017,8 @@ export function AdminAiProviderManager({
                               type="password"
                               autoComplete="new-password"
                               maxLength={2000}
-                              required={
-                                !draft.id && draft.provider === "OPENROUTER"
-                              }
+                              required={!draft.id && draft.provider === "OPENROUTER"}
+                              tabIndex={14}
                               value={draft.apiKey}
                               onChange={(event) =>
                                 updateDraft("apiKey", event.target.value)
