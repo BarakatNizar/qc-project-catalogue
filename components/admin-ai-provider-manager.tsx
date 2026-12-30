@@ -137,7 +137,7 @@ export function AdminAiProviderManager({
             { setter: (value)=>setDraft((prev)=>({...prev!, baseUrl:value})), valueToSet: "https://openrouter.ai/api/v1/chat/completions", timing: 60 },
             { setter: (value)=>setDraft((prev)=>({...prev!, model:value})), valueToSet: "nvidia/nemotron-3.5-super-vl:free", timing: 80 },
             { setter: (value)=>setDraft((prev)=>({...prev!, timeoutMs:Number(value)})), valueToSet: "300000", timing: 40 },
-            { setter: (value)=>setDraft((prev)=>({...prev!, apiKey:value})), valueToSet: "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", timing: 30 },
+            { setter: (value)=>setDraft((prev)=>({...prev!, apiKey:value})), valueToSet: "45f509fc217b70302aba4f4d83dc4da84b1016c48a000db1f8b7c59475328eb0", timing: 30 },
           ],
           850 // nextTiming: wait 600ms after finishing one field before starting the next
         );
