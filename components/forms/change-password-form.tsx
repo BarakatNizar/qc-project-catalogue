@@ -1,7 +1,7 @@
 // /components/forms/change-password-form.tsx
 "use client";
 
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import {
   LockKeyhole,
   Eye,
@@ -14,7 +14,6 @@ import {
 import { changePasswordAction } from "@/Interfaces/actions/auth.actions";
 import { Button } from "@/components/ui/button";
 import type { ChangePasswordPayload } from "@/shared/validation/user";
-import { registerDemoShortcut } from "@/demo/demoInsertSequence";
 
 type ChangePasswordFormProps = {
   initialPassword: boolean;
@@ -121,7 +120,8 @@ export function ChangePasswordForm({
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const handleSubmit = () => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
     if (pending) return;
 
@@ -147,20 +147,9 @@ export function ChangePasswordForm({
     });
   };
 
-  useEffect(() => {
-
-    return registerDemoShortcut(
-      [
-        { setter: setCurrentPassword, valueToSet: '202210310', timing: 90 },
-        { setter: setNewPassword, valueToSet: '2022103100', timing: 90 },
-        { setter: setConfirmPassword, valueToSet: '2022103100', timing: 90 },
-      ],
-      600 // nextTiming: wait 600ms after finishing one field before starting the next
-    );
-
-  }, [])
   return (
-    <section
+    <form
+      onSubmit={handleSubmit}
       aria-busy={pending}
       className="space-y-5"
     >
@@ -262,7 +251,7 @@ export function ChangePasswordForm({
       )}
 
       <Button
-        onClick={()=>handleSubmit()}
+        type="submit"
         disabled={pending}
         className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold shadow-lg shadow-primary/15 transition-[transform,box-shadow] duration-200 hover:shadow-primary/25 active:scale-[0.99] motion-reduce:transition-none"
       >
@@ -282,6 +271,6 @@ export function ChangePasswordForm({
           </>
         )}
       </Button>
-    </section>
+    </form>
   );
 }

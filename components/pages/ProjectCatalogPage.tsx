@@ -28,7 +28,6 @@ import type { ProjectSearchPayload } from "@/shared/validation/project";
 import { listProjectAction } from "@/Interfaces/getters/project.getters";
 import { t, type Locale } from "@/shared/i18n/dictionary";
 import { Badge } from "../ui/badge";
-import { registerDemoShortcut } from "@/demo/demoInsertSequence";
 
 type ProjectTypeFilter = "GRADUATION" | "PRE_GRADUATION" | "ALL";
 
@@ -177,19 +176,6 @@ export default function ProjectCatalogPage({
     },
     [locale],
   );
-
-
-  useEffect(() => {
-
-    return registerDemoShortcut(
-      [
-        { setter: setQueryInput, valueToSet: 'اقتراحات', timing:120 },
-      ],
-      600 // nextTiming: wait 600ms after finishing one field before starting the next
-    );
-
-  }, [])
-
 
   useEffect(() => {
     void loadProjects(1, {}, true);

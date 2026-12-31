@@ -1266,7 +1266,6 @@ import {
 import { Dialog, DialogContent } from "./ui/dialog";
 import { notify } from "./notificationToaster";
 import { t, type Locale } from "@/shared/i18n/dictionary";
-import { registerDemoShortcut } from "@/demo/demoInsertSequence";
 
 type ProviderType =
   | "google"
@@ -1433,18 +1432,6 @@ export function AdminTranslationProviderManager({
     setServiceEnabled(initialServiceEnabled);
   }, [initialServiceEnabled]);
 
-  useEffect(()=>{
-      return registerDemoShortcut(
-          [
-            { setter: (value)=>setDraft((prev)=>({...prev!, name:value})), valueToSet: "OpenRouter QC translation", timing: 70 },
-            { setter: (value)=>setDraft((prev)=>({...prev!, baseUrl:value})), valueToSet: "https://openrouter.ai/api/v1", timing: 60 },
-            { setter: (value)=>setDraft((prev)=>({...prev!, model:value})), valueToSet: "openrouter/free", timing: 80 },
-            { setter: (value)=>setDraft((prev)=>({...prev!, timeoutMs:Number(value)})), valueToSet: "100000", timing: 40 },
-            { setter: (value)=>setDraft((prev)=>({...prev!, apiKey:value})), valueToSet: "undefined undefined", timing: 30 },
-          ],
-          850 // nextTiming: wait 600ms after finishing one field before starting the next
-        );
-  },[])
   const existingTypes = useMemo(
     () => new Set(providers.map((p) => p.providerType)),
     [providers],

@@ -41,7 +41,6 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { t, type Locale } from "@/shared/i18n/dictionary";
 import { DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
 import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
-import { registerDemoShortcut } from "@/demo/demoInsertSequence";
 
 const PAGE_SIZE = 10;
 
@@ -174,17 +173,7 @@ export default function SupervisorsPage() {
   };
   useEffect(() => {
     getLocaleLang()
-    return registerDemoShortcut(
-      [
-        { setter: (value) => setName(value), valueToSet: "د.م.مريم النديوي", timing: 80 },
-        { setter: (value) => setLoginId(value), valueToSet: "202620271", timing: 90 },
-        { setter: (value) => setPassword(value), valueToSet: "123456789", timing: 50 },
-      ],
-      850 // nextTiming: wait 600ms after finishing one field before starting the next
-    );
   }, []);
-
-
   // Load the initial directory and fetch whenever the settled query or page changes.
   useEffect(() => {
     const isInitial = !hasStartedInitialLoadRef.current;

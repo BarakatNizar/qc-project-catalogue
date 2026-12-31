@@ -17,7 +17,6 @@ import { notify } from "../notificationToaster";
 import type { LoginPayload } from "@/shared/validation/user";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { t, type Locale } from "@/shared/i18n/dictionary";
-import { registerDemoShortcut } from "@/demo/demoInsertSequence";
 
 type Props = {
   locale: Locale;
@@ -41,15 +40,8 @@ export function LoginForm({ locale }: Props) {
         }
       }
     } catch (error) {
-      console.error(error)
-    };
-    return registerDemoShortcut(
-      [
-        { setter: setLoginId, valueToSet: '202210310', timing: 90 },
-        { setter: setPassword, valueToSet: '202210310', timing: 90 },
-      ],
-      600 // nextTiming: wait 600ms after finishing one field before starting the next
-    );
+      
+    }
   },[])
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {

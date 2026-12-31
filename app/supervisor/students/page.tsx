@@ -41,7 +41,6 @@ import {
 import { t, type Locale } from "@/shared/i18n/dictionary";
 import { getCurrentApplicationLanguage } from "@/modules/translation/services/application-language.service";
 import { DEFAULT_TRANSLATION_LANGUAGE } from "@/modules/translation/constants/language.constants";
-import { registerDemoShortcut } from "@/demo/demoInsertSequence";
 
 const PAGE_SIZE = 10;
 
@@ -63,35 +62,23 @@ export default function StudentsPage() {
   const [deletingIds, setDeletingIds] = useState<Set<string>>(
     () => new Set(),
   );
-  const [studentName, setStudentName] = useState("");
-  const [collegeId, setCollegeId] = useState("");
-  const [studentEmail, setStudentEmail] = useState("");
 
   const requestIdRef = useRef(0);
   const hasLoadedRef = useRef(false);
 
   // Read the selected application language from the existing cookie.
-  const getLocaleLang = async () => {
-    try {
-      const resLocale = await getCurrentApplicationLanguage();
-      if (resLocale)
-        setLocale(resLocale as Locale);
-    } catch (error) {
-      console.error(error);
-    }
-  };
+   const getLocaleLang=async ()=>{
+      try {
+        const resLocale = await getCurrentApplicationLanguage();
+        if(resLocale)
+          setLocale(resLocale as Locale);
+      } catch (error) {
+        console.error(error);
+      }
+    };
   useEffect(() => {
     getLocaleLang()
-    return registerDemoShortcut(
-      [
-        { setter: setStudentName, valueToSet: "محمد غسان الجلاب", timing: 80 },
-        { setter: setCollegeId, valueToSet: "202210310", timing: 70 },
-      ],
-      800,
-    );
   }, []);
-
-
 
   // Debounce search input to avoid a server request on every keystroke.
   useEffect(() => {
@@ -176,14 +163,21 @@ export default function StudentsPage() {
 
     setCurrentPage(page);
   };
-  const handleCreateStudent = async () => {
+
+  const handleCreateStudent = async (
+    event: FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+
     if (isCreating) return;
 
-    const emailValue = studentEmail.trim();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const emailValue = String(formData.get("email") ?? "").trim();
 
     const payload: CreateStudentPayload = {
-      collegeId: collegeId.trim(),
-      name: studentName.trim(),
+      collegeId: String(formData.get("collegeId") ?? "").trim(),
+      name: String(formData.get("name") ?? "").trim(),
       email: emailValue || undefined,
     };
 
@@ -205,9 +199,7 @@ export default function StudentsPage() {
         t(locale, "studentAccountCreatedDesc"),
       );
 
-      setStudentName("");
-      setCollegeId("");
-      setStudentEmail("");
+      form.reset();
 
       // Refresh using the currently settled directory query.
       await loadStudents(debouncedQuery, currentPage);
@@ -440,8 +432,9 @@ export default function StudentsPage() {
 
           {students.length > 0 ? (
             <div
-              className={`divide-y divide-border/60 transition-opacity ${isRefreshing ? "opacity-60" : "opacity-100"
-                }`}
+              className={`divide-y divide-border/60 transition-opacity ${
+                isRefreshing ? "opacity-60" : "opacity-100"
+              }`}
               aria-busy={isRefreshing}
             >
               {students.map((student) => {
@@ -496,10 +489,11 @@ export default function StudentsPage() {
                           )}
 
                           <span
-                            className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-[14px] font-medium ${student.mustChangePassword
-                              ? "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                              : "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                              }`}
+                            className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-[14px] font-medium ${
+                              student.mustChangePassword
+                                ? "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                                : "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                            }`}
                           >
                             <ShieldCheck
                               size={12}
@@ -691,7 +685,8 @@ export default function StudentsPage() {
               </li>
             </ol>
           </div>
-          <section className="space-y-5">
+
+          <form onSubmit={handleCreateStudent} className="space-y-5">
             <FormField
               label={t(locale, "studentFullNameLabel")}
               name="name"
@@ -699,8 +694,6 @@ export default function StudentsPage() {
             >
               <TextInput
                 name="name"
-                value={studentName}
-                onChange={(e) => setStudentName(e.target.value)}
                 required
                 minLength={2}
                 maxLength={160}
@@ -716,8 +709,6 @@ export default function StudentsPage() {
             >
               <TextInput
                 name="collegeId"
-                value={collegeId}
-                onChange={(e) => setCollegeId(e.target.value)}
                 required
                 minLength={2}
                 maxLength={80}
@@ -734,8 +725,6 @@ export default function StudentsPage() {
               <TextInput
                 name="email"
                 type="email"
-                value={studentEmail}
-                onChange={(e) => setStudentEmail(e.target.value)}
                 autoComplete="email"
                 placeholder={t(locale, "emailAddressPlaceholder")}
               />
@@ -753,7 +742,7 @@ export default function StudentsPage() {
             </div>
 
             <Button
-              onClick={()=>{handleCreateStudent();}}
+              type="submit"
               disabled={isCreating}
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl font-semibold shadow-sm"
             >
@@ -774,7 +763,7 @@ export default function StudentsPage() {
                 </>
               )}
             </Button>
-          </section>
+          </form>
         </section>
       </div>
     </div>
